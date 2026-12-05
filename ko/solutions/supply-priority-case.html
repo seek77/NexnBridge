@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>물량이 부족하면 어느 주문부터 채울까요? | 넥스엔브릿지</title>
+<meta name="description" content="고객 약정과 병목 라인의 시간당 공헌이익을 연결해 생산 우선순위를 정하는 공급계획 가상 사례입니다. 라인 두 시간을 옮길 때 출하량과 손익이 어떻게 달라지는지 살펴보세요.">
+<link rel="canonical" href="https://nexenbridge.com/ko/solutions/supply-priority-case.html">
+<meta property="og:title" content="물량이 부족하면 어느 주문부터 채울까요? | 넥스엔브릿지">
+<meta property="og:description" content="고객 약정과 병목 라인의 시간당 공헌이익을 연결해 생산 우선순위를 정하는 공급계획 가상 사례입니다. 라인 두 시간을 옮길 때 출하량과 손익이 어떻게 달라지는지 살펴보세요.">
+<meta property="og:url" content="https://nexenbridge.com/ko/solutions/supply-priority-case.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/supply-priority.css">
+<script defer src="/assets/js/supply-shift.js"></script>
+</head>
+<body>
+<nav class="site-nav" aria-label="주 메뉴">
+  <a href="/ko/" class="logo">Nex <span>&amp;</span> Bridge</a>
+  <button class="nav-burger" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="primary-menu"><span></span><span></span><span></span></button>
+  <ul class="nav-menu" id="primary-menu">
+    <li class="has-mega">
+      <a href="/ko/services/">서비스</a>
+      <button class="submenu-toggle" type="button" aria-label="서비스 하위메뉴" aria-expanded="false" aria-controls="services-menu"><span class="chev"></span></button>
+      <div class="mega-menu" id="services-menu">
+        <div class="mega-overview"><a href="/ko/services/" class="mega-featured">서비스 전체 보기 →</a></div>
+        <div class="mega-col"><div class="mega-col-title">전략·지식</div><a href="/ko/services/platform-assessment.html">AI 전략·아키텍처</a><a href="/ko/services/knowledge.html">Enterprise Knowledge Engineering</a></div>
+        <div class="mega-col"><div class="mega-col-title"><a href="/ko/services/data-platform.html">데이터 플랫폼·엔지니어링</a></div><a href="/ko/services/snowflake/" class="mega-featured">Snowflake Services</a><a href="/ko/services/snowflake/data-foundation.html">AI-Ready Data Foundation</a><a href="/ko/services/snowflake/sap-migration.html">SAP to Snowflake Migration</a><a href="/ko/services/snowflake/data-engineering.html">Data Engineering &amp; Integration</a><a href="/ko/services/snowflake/managed-services.html">FinOps &amp; Managed Services</a></div>
+        <div class="mega-col"><div class="mega-col-title">Application·운영</div><a href="/ko/services/solution.html">Agentic Analytics &amp; Applications</a><a href="/ko/services/agentops.html">AgentOps &amp; Managed Operations</a></div>
+      </div>
+    </li>
+    <li class="has-mega">
+      <a href="/ko/solutions/">Applications</a>
+      <button class="submenu-toggle" type="button" aria-label="Applications 하위메뉴" aria-expanded="false" aria-controls="applications-menu"><span class="chev"></span></button>
+      <div class="mega-menu mega-applications" id="applications-menu">
+        <a href="/ko/solutions/" class="mega-featured">Applications 전체 보기 →</a>
+        <a href="/ko/solutions/profitability.html">Profitability &amp; Portfolio Analytics</a>
+        <a href="/ko/solutions/scm.html">SCM Applications</a>
+      </div>
+    </li>
+    <li><a href="/ko/how-we-work.html">일하는 방식</a></li>
+    <li><a href="/ko/insights.html">Insights</a></li>
+    <li><a href="/ko/company.html">회사소개</a></li>
+    <li><a href="/ko/contact.html" class="nav-cta">문의하기</a></li>
+    <li><div class="lang-switch"><a href="/ko/solutions/supply-priority-case.html" aria-current="true">KO</a><a href="/en/solutions/scm.html">EN</a></div></li>
+  </ul>
+</nav>
+<main id="main-content">
+<article class="psi-case" id="supply-priority">
+<header class="opening">
+    <div class="story-wrap intro">
+      <div>
+        <p class="eyebrow">Enterprise Knowledge Engineering <span>/</span> 공급계획 가상 사례</p>
+        <h1>물량이 부족하면<br>어느 주문부터 채울까요?</h1>
+        <p class="standfirst">다음 주 주문은 신제품 A 80개와 기존 제품 B 120개입니다. 지금 계획으로는 200개 중 140개만 보낼 수 있습니다. A는 최소 60개를 납품하기로 약속했습니다. 고객의 출시 일정에 맞춰 주문한 80개를 모두 보내려면 B의 납품을 줄여야 합니다.</p>
+        <a class="watch-proposals" href="/ko/solutions/supply-priority.html?view=compare&amp;capacity=regular#story"><span aria-hidden="true">▶</span> AI가 제안하는 공급안 보기</a>
+      </div>
+      <figure class="allocation">
+        <figcaption>같은 8시간, 어디에 배정할까요? <button type="button" class="replay-shift" hidden aria-label="생산시간 이동 다시 보기">↻ 다시 보기</button></figcaption>
+        <p class="hour-key">한 칸은 생산라인 1시간입니다. 빗금은 품목 교체 시간입니다.</p>
+        <div class="plan">
+          <p class="plan-title">A 60개만 보내기</p>
+          <div class="hours" aria-hidden="true">
+            <span class="make-a">A</span><span class="make-a">A</span><span class="make-a">A</span><span class="make-a">A</span>
+            <span class="change">교체</span><span class="make-b donor">B</span><span class="make-b donor">B</span><span class="make-b">B</span>
+          </div>
+          <p class="sr-only">A 생산 4시간, 교체 1시간, B 생산 3시간.</p>
+          <p class="shipment">A 60개 · B 80개 출하 <strong>688만 원</strong></p>
+        </div>
+        <div class="plan launch">
+          <p class="plan-title">A 80개 모두 보내기 <span class="shift-label">B의 2시간을 A로</span></p>
+          <div class="hours" aria-hidden="true">
+            <span class="make-a">A</span><span class="make-a">A</span><span class="make-a">A</span><span class="make-a">A</span>
+            <span class="make-a receiver">A</span><span class="make-a receiver">A</span><span class="change">교체</span><span class="make-b">B</span>
+          </div>
+          <p class="sr-only">A 생산 6시간, 교체 1시간, B 생산 1시간.</p>
+          <p class="shipment">A 80개 · B 40개 출하 <strong>736만 원</strong></p>
+        </div>
+        <div class="shift-result">
+          <p>A는 <strong>20개 더</strong>, B는 <strong>40개 덜</strong> 보냅니다.</p>
+          <p>주간 비교이익 <b>48만 원 증가</b></p>
+        </div>
+        <p class="legend">병목 라인 1시간당 공헌이익은 A 80만 원, B 56만 원입니다.</p>
+      </figure>
+    </div>
+  </header>
+
+  <div class="story-wrap">
+    <section class="chapter" aria-labelledby="rules-heading">
+      <div class="chapter-copy">
+        <p class="eyebrow">판단 근거 <span>/</span> 온톨로지와 지식 그래프</p>
+        <h2 id="rules-heading">약속한 60개와<br>영업이 원하는 80개</h2>
+        <p>고객 주문서에는 A 80개가 적혀 있습니다. 그중 어디까지 반드시 공급해야 하는지는 계약에서, 남은 물량을 앞당길 이유는 출시 계획에서 찾습니다.</p>
+        <p>온톨로지에 주문·계약·행사·설비의 관계를 정의합니다. AI는 지식 그래프에서 이 주문의 약정과 공용 라인을 찾습니다. 분석 모델은 해당 품목의 주간 재고·생산속도·원가를 데이터 파운데이션에서 조회해 출하량과 이익을 계산합니다.</p>
+      </div>
+      <figure class="network">
+        <figcaption>출시 제품 A의 주문에서 따라가는 세 경로</figcaption>
+        <ul class="routes">
+          <li><span>고객 <i>→</i> 공급 계약</span><strong>최소 60개 <small>의무</small></strong></li>
+          <li><span>고객 <i>→</i> 출시 행사</span><strong>80개 공급 <small>목표</small></strong></li>
+          <li><span>품목 A <i>→</i> 공용 라인 L1</span><strong>같은 라인을 쓰는 B <small>영향 품목</small></strong></li>
+        </ul>
+      </figure>
+    </section>
+
+    <section class="consequence" aria-labelledby="choice-heading">
+      <p class="eyebrow">생산과 영업의 결정</p>
+      <h2 id="choice-heading">같은 두 시간을 써도<br>벌어들이는 금액이 다릅니다.</h2>
+      <div class="why">
+        <p>이 사례에서 개당 공헌이익은 A 8만 원, B 2.8만 원입니다. 두 시간에 만드는 A 20개는 160만 원, B 40개는 112만 원의 공헌이익을 냅니다.</p>
+        <p>B의 두 시간을 A에 배정하면 출시 주문 80개를 모두 채우면서 <strong>주간 비교이익이 48만 원 늘어납니다.</strong> 그만큼 B는 40개 덜 보내므로 영업팀은 B 고객과 납기를 조율해야 합니다.</p>
+      </div>
+      <details class="evidence">
+        <summary>재고와 원가로 두 금액 확인하기</summary>
+        <div>
+          <p>데이터 파운데이션의 해당 주차 주문·기초 재고·라인 가동계획·단위변동원가가 계산의 입력입니다. 예시에서 A와 B의 기초 재고는 각각 20개, 개당 공헌이익(판매가에서 단위변동원가를 뺀 금액)은 각각 8만 원과 2.8만 원입니다.</p>
+          <ul>
+            <li><strong>A 60개만 보내기</strong>　60개 × 8만 원 + 80개 × 2.8만 원 − 교체비 16만 원 = <b>688만 원</b></li>
+            <li><strong>A 80개 모두 보내기</strong>　80개 × 8만 원 + 40개 × 2.8만 원 − 교체비 16만 원 = <b>736만 원</b></li>
+          </ul>
+          <p><strong>언제 결과가 뒤집힐까요?</strong> B는 같은 시간에 두 배를 생산하므로 A의 개당 공헌이익이 5.6만 원이면 두 안의 이익이 같습니다. A가 4만 원이라면 같은 두 시간을 옮겨도 A에서 80만 원을 얻고 B에서 112만 원이 줄어, 주간 비교이익이 32만 원 감소합니다.</p>
+          <p>두 안 모두 정규 8시간만 사용합니다. 주간 비교이익은 출하분의 공헌이익에서 품목 교체비와 발생한 잔업 추가비를 뺀 값입니다. 출시 일정과 고객 관계의 장기 가치는 영업 판단에 남겨둡니다.</p>
+        </div>
+      </details>
+      <a class="sim-link" href="/ko/solutions/supply-priority.html?view=compare&amp;capacity=regular#story">같은 조건에서 잔업 효과도 비교하기 <span aria-hidden="true">→</span></a>
+    </section>
+
+    <footer class="story-end">
+      <div><p class="eyebrow">Enterprise Knowledge Engineering</p><h2>우리 회사는 어떤 약속을 먼저 지켜야 할까요?</h2></div>
+      <a class="action" href="/ko/contact.html?pkg=knowledge">우리 회사의 판단 기준 상담하기 →</a>
+    </footer>
+  </div>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand"><div class="logo">Nex <span>&amp;</span> Bridge</div><p>현업과 컨설팅 경험을 바탕으로 기업의 지식·데이터와 AI Application을 설계·구현합니다.</p></div>
+      <div class="footer-col"><h4>서비스</h4><ul><li><a href="/ko/services/">서비스 전체 보기</a></li><li><a href="/ko/services/platform-assessment.html">AI 전략·아키텍처</a></li><li><a href="/ko/services/knowledge.html">Enterprise Knowledge Engineering</a></li><li><a href="/ko/services/data-platform.html">데이터 플랫폼·엔지니어링</a></li><li><a href="/ko/services/solution.html">Agentic Analytics &amp; Applications</a></li><li><a href="/ko/services/agentops.html">AgentOps &amp; Managed Operations</a></li><li><a href="/ko/services/snowflake/">Snowflake Services</a></li></ul></div>
+      <div class="footer-col"><h4>Applications</h4><ul><li><a href="/ko/solutions/">Applications 전체 보기</a></li><li><a href="/ko/solutions/profitability.html">Profitability &amp; Portfolio Analytics</a></li><li><a href="/ko/solutions/scm.html">SCM Applications</a></li></ul></div>
+      <div class="footer-col"><h4>회사</h4><ul><li><a href="/ko/how-we-work.html">일하는 방식</a></li><li><a href="/ko/insights.html">Insights</a></li><li><a href="/ko/company.html">회사소개</a></li><li><a href="/ko/contact.html">문의하기</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Nex &amp; Bridge Co., Ltd.</p><div class="footer-legal"><a href="https://nexenbridge.com">nexenbridge.com</a><a href="/ko/privacy.html">개인정보처리방침</a></div></div>
+  </div>
+</footer>
+<script src="/assets/js/site.js"></script>
+<script defer src="/assets/js/analytics.js"></script>
+</body></html>

@@ -15,6 +15,7 @@
 .ae-portfolios h3{color:var(--navy);font-size:1.4rem;line-height:1.5;margin:1rem 0;letter-spacing:-.025em}
 .ae-portfolios p{color:var(--text2);font-size:1rem;margin-bottom:1.5rem}
 .ae-portfolios a{margin-top:auto;color:var(--navy);font-size:.9rem;font-weight:600;text-underline-offset:4px}
+.ae-portfolios .scm-more{margin-top:.5rem}
 .ae-note{color:var(--text2);font-size:.9rem;margin-top:1.4rem;max-width:900px}
 .ae-architecture{background:#0a204b;color:#fff;padding-block:4rem}
 .ae-architecture-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:3rem;align-items:center}

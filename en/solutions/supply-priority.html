@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supply planning simulator | Nex &amp; Bridge</title>
+<meta name="description" content="Adjust launch shortfall costs, late delivery costs and overtime to see which production plan earns the most.">
+<link rel="alternate" hreflang="ko" href="https://nexenbridge.com/ko/solutions/supply-priority.html">
+<link rel="alternate" hreflang="en" href="https://nexenbridge.com/en/solutions/supply-priority.html">
+<link rel="canonical" href="https://nexenbridge.com/en/solutions/supply-priority.html">
+<meta property="og:title" content="Supply planning simulator | Nex &amp; Bridge">
+<meta property="og:description" content="Adjust launch shortfall costs, late delivery costs and overtime to see which production plan earns the most.">
+<meta property="og:url" content="https://nexenbridge.com/en/solutions/supply-priority.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/psi/simulator.css">
+<link rel="stylesheet" href="/assets/psi/app.css">
+<script defer src="/assets/psi/app.js"></script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Primary">
+  <a href="/en/" class="logo">Nex <span>&amp;</span> Bridge</a>
+  <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="primary-menu"><span></span><span></span><span></span></button>
+  <ul class="nav-menu" id="primary-menu">
+    <li class="has-mega">
+      <a href="/en/services/">Services</a>
+      <button class="submenu-toggle" type="button" aria-label="Services submenu" aria-expanded="false" aria-controls="services-menu"><span class="chev"></span></button>
+      <div class="mega-menu" id="services-menu">
+        <div class="mega-overview"><a href="/en/services/" class="mega-featured">Explore All Services →</a></div>
+        <div class="mega-col"><div class="mega-col-title">Strategy &amp; Knowledge</div><a href="/en/services/platform-assessment.html">AI Strategy &amp; Architecture</a><a href="/en/services/knowledge.html">Enterprise Knowledge Engineering</a></div>
+        <div class="mega-col"><div class="mega-col-title"><a href="/en/services/data-platform.html">Data Platforms &amp; Engineering</a></div><a href="/en/services/snowflake/" class="mega-featured">Snowflake Services</a><a href="/en/services/snowflake/data-foundation.html">AI-Ready Data Foundation</a><a href="/en/services/snowflake/sap-migration.html">SAP to Snowflake Migration</a><a href="/en/services/snowflake/data-engineering.html">Data Engineering &amp; Integration</a><a href="/en/services/snowflake/managed-services.html">FinOps &amp; Managed Services</a></div>
+        <div class="mega-col"><div class="mega-col-title">Applications &amp; Operations</div><a href="/en/services/solution.html">Agentic Analytics &amp; Applications</a><a href="/en/services/agentops.html">AgentOps &amp; Managed Operations</a></div>
+      </div>
+    </li>
+    <li class="has-mega">
+      <a href="/en/solutions/">Applications</a>
+      <button class="submenu-toggle" type="button" aria-label="Applications submenu" aria-expanded="false" aria-controls="applications-menu"><span class="chev"></span></button>
+      <div class="mega-menu mega-applications" id="applications-menu">
+        <a href="/en/solutions/" class="mega-featured">Explore Applications →</a>
+        <a href="/en/solutions/profitability.html">Profitability &amp; Portfolio Analytics</a>
+        <a href="/en/solutions/scm.html" aria-current="page">SCM Applications</a>
+      </div>
+    </li>
+    <li><a href="/en/how-we-work.html">How We Work</a></li>
+    <li><a href="/en/insights.html">Insights</a></li>
+    <li><a href="/en/company.html">Company</a></li>
+    <li><a href="/en/contact.html" class="nav-cta">Contact</a></li>
+    <li><div class="lang-switch"><a href="/ko/solutions/supply-priority.html">KO</a><a href="/en/solutions/supply-priority.html" aria-current="true">EN</a></div></li>
+  </ul>
+</nav>
+<main class="psi-sim" id="main-content">
+<section class="lead-section" id="intro"><div class="wrap lead-grid"><div><p class="service-name">Enterprise Knowledge Engineering</p>
+<h1>Next week’s orders exceed supply.<br> Which should we fulfil first?</h1>
+<p class="lead-copy">One customer has a launch commitment. Two products share a production line. Follow the knowledge graph to find the rules that apply, then use production, sales and stock figures to compare the options.</p></div>
+<aside class="purchase"><span>Week 2 · Original production plan</span><strong>200 units on order</strong><div class="purchase-days"><b>60 units short</b></div><p>20 units of launch product A and 40 units of standard product B</p></aside></div></section>
+<section class="story wrap" id="story"><header class="case-heading"><p class="kicker">Production, sales and inventory · Illustrative data</p><h2>From spotting the shortfall to allocating the shift</h2></header>
+<div id="psi"></div><div id="fallback"><p>Both products start the week with 20 units in stock. In an eight-hour shift, shipping 60 units of A and 80 of B earns ₩6.88m before any shortfall or delay costs. Moving two hours from B to A lets us ship 80 units of A and 40 of B. Total shipments fall from 140 to 120, while weekly contribution rises by ₩480,000 to ₩7.36m. The number of late units of B rises from 40 to 80.</p>
+<p>If each late unit of B costs ₩20,000, the two plans earn ₩6.08m and ₩5.76m respectively. If each missing unit of A also costs ₩20,000, the first plan incurs a further ₩400,000 loss. The plans then earn ₩5.68m and ₩5.76m. Approving four hours of overtime at ₩400,000 an hour would fulfil both orders and earn ₩8.00m.</p></div>
+<p class="case-note">In this fictional example, orders are due at the end of the week. Net weekly contribution is the contribution on units shipped, less changeover, overtime, launch shortfall and late delivery costs.</p>
+<p class="case-note"><a href="/en/solutions/supply-priority-case.html">← Back to the supply planning case study</a></p></section>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand"><div class="logo">Nex <span>&amp;</span> Bridge</div><p>Business-led consulting and hands-on engineering for enterprise knowledge, data, and AI applications.</p></div>
+      <div class="footer-col"><h4>Services</h4><ul><li><a href="/en/services/">All Services</a></li><li><a href="/en/services/platform-assessment.html">AI Strategy &amp; Architecture</a></li><li><a href="/en/services/knowledge.html">Enterprise Knowledge Engineering</a></li><li><a href="/en/services/data-platform.html">Data Platforms &amp; Engineering</a></li><li><a href="/en/services/solution.html">Agentic Analytics &amp; Applications</a></li><li><a href="/en/services/agentops.html">AgentOps &amp; Managed Operations</a></li><li><a href="/en/services/snowflake/">Snowflake Services</a></li></ul></div>
+      <div class="footer-col"><h4>Applications</h4><ul><li><a href="/en/solutions/">All Applications</a></li><li><a href="/en/solutions/profitability.html">Profitability &amp; Portfolio Analytics</a></li><li><a href="/en/solutions/scm.html">SCM Applications</a></li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li><a href="/en/how-we-work.html">How We Work</a></li><li><a href="/en/insights.html">Insights</a></li><li><a href="/en/company.html">Company</a></li><li><a href="/en/contact.html">Contact</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Nex &amp; Bridge Co., Ltd.</p><div class="footer-legal"><a href="https://nexenbridge.com">nexenbridge.com</a><a href="/en/privacy.html">Privacy Policy</a></div></div>
+  </div>
+</footer>
+<script src="/assets/js/site.js"></script>
+<script defer src="/assets/js/analytics.js"></script>
+</body></html>

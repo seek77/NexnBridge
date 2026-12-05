@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When supply is tight, which order comes first? | Nex &amp; Bridge</title>
+<meta name="description" content="See how customer commitments and contribution per hour can change a production decision on a shared line.">
+<link rel="alternate" hreflang="ko" href="https://nexenbridge.com/ko/solutions/supply-priority-case.html">
+<link rel="alternate" hreflang="en" href="https://nexenbridge.com/en/solutions/supply-priority-case.html">
+<link rel="canonical" href="https://nexenbridge.com/en/solutions/supply-priority-case.html">
+<meta property="og:title" content="When supply is tight, which order comes first? | Nex &amp; Bridge">
+<meta property="og:description" content="See how customer commitments and contribution per hour can change a production decision on a shared line.">
+<meta property="og:url" content="https://nexenbridge.com/en/solutions/supply-priority-case.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/supply-priority.css">
+<script defer src="/assets/js/supply-shift.js"></script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Primary">
+  <a href="/en/" class="logo">Nex <span>&amp;</span> Bridge</a>
+  <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="primary-menu"><span></span><span></span><span></span></button>
+  <ul class="nav-menu" id="primary-menu">
+    <li class="has-mega">
+      <a href="/en/services/">Services</a>
+      <button class="submenu-toggle" type="button" aria-label="Services submenu" aria-expanded="false" aria-controls="services-menu"><span class="chev"></span></button>
+      <div class="mega-menu" id="services-menu">
+        <div class="mega-overview"><a href="/en/services/" class="mega-featured">Explore All Services →</a></div>
+        <div class="mega-col"><div class="mega-col-title">Strategy &amp; Knowledge</div><a href="/en/services/platform-assessment.html">AI Strategy &amp; Architecture</a><a href="/en/services/knowledge.html">Enterprise Knowledge Engineering</a></div>
+        <div class="mega-col"><div class="mega-col-title"><a href="/en/services/data-platform.html">Data Platforms &amp; Engineering</a></div><a href="/en/services/snowflake/" class="mega-featured">Snowflake Services</a><a href="/en/services/snowflake/data-foundation.html">AI-Ready Data Foundation</a><a href="/en/services/snowflake/sap-migration.html">SAP to Snowflake Migration</a><a href="/en/services/snowflake/data-engineering.html">Data Engineering &amp; Integration</a><a href="/en/services/snowflake/managed-services.html">FinOps &amp; Managed Services</a></div>
+        <div class="mega-col"><div class="mega-col-title">Applications &amp; Operations</div><a href="/en/services/solution.html">Agentic Analytics &amp; Applications</a><a href="/en/services/agentops.html">AgentOps &amp; Managed Operations</a></div>
+      </div>
+    </li>
+    <li class="has-mega">
+      <a href="/en/solutions/">Applications</a>
+      <button class="submenu-toggle" type="button" aria-label="Applications submenu" aria-expanded="false" aria-controls="applications-menu"><span class="chev"></span></button>
+      <div class="mega-menu mega-applications" id="applications-menu">
+        <a href="/en/solutions/" class="mega-featured">Explore Applications →</a>
+        <a href="/en/solutions/profitability.html">Profitability &amp; Portfolio Analytics</a>
+        <a href="/en/solutions/scm.html" aria-current="page">SCM Applications</a>
+      </div>
+    </li>
+    <li><a href="/en/how-we-work.html">How We Work</a></li>
+    <li><a href="/en/insights.html">Insights</a></li>
+    <li><a href="/en/company.html">Company</a></li>
+    <li><a href="/en/contact.html" class="nav-cta">Contact</a></li>
+    <li><div class="lang-switch"><a href="/ko/solutions/supply-priority-case.html">KO</a><a href="/en/solutions/supply-priority-case.html" aria-current="true">EN</a></div></li>
+  </ul>
+</nav>
+<main id="main-content">
+<article class="psi-case" id="supply-priority">
+<header class="opening">
+    <div class="story-wrap intro">
+      <div>
+        <p class="eyebrow">Enterprise Knowledge Engineering <span>/</span> Illustrative supply planning case</p>
+        <h1>When supply is tight,<br> which order comes first?</h1>
+        <p class="standfirst">Next week, customers need 80 units of new product A and 120 of established product B. The contract guarantees 60 units of A. To get all 80 to the launch, the planner must move two hours of production from B to A. Which costs more, a shortfall at launch or a late delivery?</p>
+        <a class="watch-proposals" href="/en/solutions/supply-priority.html?view=compare&amp;capacity=regular&amp;scenario=launch-and-delay#story"><span aria-hidden="true">▶</span> Compare the plans with both costs included</a>
+      </div>
+      <figure class="allocation">
+        <figcaption>Where should the eight hours go? <button type="button" class="replay-shift" hidden aria-label="Replay the two-hour shift">↻ Replay</button></figcaption>
+        <p class="hour-key">Each block is one hour. Hatching marks the changeover. Assume a cost of ₩20,000 for each unit missing at A’s launch and each unit of B that arrives late.</p>
+        <div class="plan">
+          <p class="plan-title">Ship 60 units of A</p>
+          <div class="hours" aria-hidden="true">
+            <span class="make-a">A</span><span class="make-a">A</span><span class="make-a">A</span><span class="make-a">A</span>
+            <span class="change">Set-up</span><span class="make-b donor">B</span><span class="make-b donor">B</span><span class="make-b">B</span>
+          </div>
+          <p class="sr-only">Four hours for A, one for the changeover and three for B.</p>
+          <p class="shipment">60 A and 80 B shipped <strong>₩5.68m</strong></p>
+        </div>
+        <div class="plan launch">
+          <p class="plan-title">Ship all 80 units of A <span class="shift-label">Move two hours from B to A</span></p>
+          <div class="hours" aria-hidden="true">
+            <span class="make-a">A</span><span class="make-a">A</span><span class="make-a">A</span><span class="make-a">A</span>
+            <span class="make-a receiver">A</span><span class="make-a receiver">A</span><span class="change">Set-up</span><span class="make-b">B</span>
+          </div>
+          <p class="sr-only">Six hours for A, one for the changeover and one for B.</p>
+          <p class="shipment">80 A and 40 B shipped <strong>₩5.76m</strong></p>
+        </div>
+        <dl class="shift-result" aria-label="Effect of moving two hours from B to A">
+          <div><dt>Weekly contribution after both costs</dt><dd><strong>Up ₩80,000</strong></dd></div>
+          <div><dt>Total units shipped</dt><dd>140 → <b>120</b></dd></div>
+          <div><dt>Units short at A’s launch</dt><dd>20 → <b>0</b></dd></div>
+          <div><dt>Units of B still due</dt><dd>40 → <b>80</b></dd></div>
+        </dl>
+        <p class="legend">Each hour on the bottleneck line earns ₩800,000 in contribution for A and ₩560,000 for B.</p>
+      </figure>
+    </div>
+  </header>
+
+  <div class="story-wrap">
+    <section class="chapter" aria-labelledby="rules-heading">
+      <div class="chapter-copy">
+        <p class="eyebrow">Decision criteria <span>/</span> Ontology and knowledge graph</p>
+        <h2 id="rules-heading">A promise of 60 units.<br> A launch target of 80.</h2>
+        <p>The customer ordered 80 units of A. The supply contract tells us how many we must deliver. The launch plan explains why the customer wants the remaining units now.</p>
+        <p>The ontology defines how orders, contracts, events and equipment relate. The AI follows the links in the knowledge graph to find the commitment behind this order and the line it shares with B. The model then uses this week’s stock, production rates and costs from the data platform to calculate shipments and contribution.</p>
+      </div>
+      <figure class="network">
+        <figcaption>Three links that matter to A’s order</figcaption>
+        <ul class="routes">
+          <li><span>Customer <i>→</i> Supply contract</span><strong>At least 60 units <small>Commitment</small></strong></li>
+          <li><span>Customer <i>→</i> Launch event</span><strong>80 units <small>Target</small></strong></li>
+          <li><span>Product A <i>→</i> Shared line L1</span><strong>Product B <small>Also affected</small></strong></li>
+        </ul>
+      </figure>
+    </section>
+
+    <section class="consequence" aria-labelledby="choice-heading">
+      <p class="eyebrow">The production decision</p>
+      <h2 id="choice-heading">How can shipping fewer units<br> earn more?</h2>
+      <div class="why">
+        <p>A earns ₩80,000 per unit and the line makes ten an hour. B earns ₩28,000 per unit and the line makes twenty an hour. Shifting two hours adds ₩1.60m from 20 extra units of A and gives up ₩1.12m from 40 units of B. <strong>That adds ₩480,000 in contribution.</strong></p>
+        <p>Shipping 20 more units of A avoids ₩400,000 in launch shortfall costs. It also delays another 40 units of B, at an extra cost of ₩800,000. Once we include the ₩480,000 gain from production, <strong>shipping all 80 units of A leaves us ₩80,000 ahead.</strong></p>
+      </div>
+      <details class="evidence">
+        <summary>How do the plans earn ₩5.68m and ₩5.76m?</summary>
+        <div>
+          <p>The data platform supplies orders, opening stock, line schedules and variable costs for the week. Both products start with 20 units in stock. Contribution per unit is the selling price less variable cost, giving ₩80,000 for A and ₩28,000 for B.</p>
+          <ul>
+            <li><strong>60 A and 80 B shipped</strong> — From ₩7.04m in contribution, deduct ₩160,000 for the changeover, ₩400,000 for the 20 units missing at launch and ₩800,000 for 40 late units of B. That leaves <b>₩5.68m</b>.</li>
+            <li><strong>80 A and 40 B shipped</strong> — From ₩7.52m, deduct ₩160,000 for the changeover and ₩1.60m for 80 late units of B. That leaves <b>₩5.76m</b>. A meets its launch target.</li>
+          </ul>
+          <p><strong>When does the decision change?</strong> If a late unit of B costs ₩20,000, the plans tie at ₩5.76m when a missing unit of A costs ₩16,000. Below that threshold, shipping 60 units of A earns more. Above it, shipping 80 earns more.</p>
+          <p>With both penalties at zero, shipping 60 units of A earns ₩6.88m and shipping 80 earns ₩7.36m. B runs twice as fast as A, so the plans would tie if A’s contribution fell to ₩56,000 per unit. At ₩40,000 per unit, shipping 60 units of A would earn ₩320,000 more.</p>
+        </div>
+      </details>
+      <a class="sim-link" href="/en/solutions/supply-priority.html?view=compare&amp;capacity=regular&amp;scenario=launch-and-delay#story">Compare the cost of a launch shortfall with the cost of a late delivery <span aria-hidden="true">→</span></a>
+    </section>
+
+    <footer class="story-end">
+      <div><p class="eyebrow">Enterprise Knowledge Engineering</p><h2>Which customer commitments take priority in your business?</h2></div>
+      <a class="action" href="/en/contact.html?pkg=knowledge">Discuss your planning rules →</a>
+    </footer>
+  </div>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand"><div class="logo">Nex <span>&amp;</span> Bridge</div><p>Business-led consulting and hands-on engineering for enterprise knowledge, data, and AI applications.</p></div>
+      <div class="footer-col"><h4>Services</h4><ul><li><a href="/en/services/">All Services</a></li><li><a href="/en/services/platform-assessment.html">AI Strategy &amp; Architecture</a></li><li><a href="/en/services/knowledge.html">Enterprise Knowledge Engineering</a></li><li><a href="/en/services/data-platform.html">Data Platforms &amp; Engineering</a></li><li><a href="/en/services/solution.html">Agentic Analytics &amp; Applications</a></li><li><a href="/en/services/agentops.html">AgentOps &amp; Managed Operations</a></li><li><a href="/en/services/snowflake/">Snowflake Services</a></li></ul></div>
+      <div class="footer-col"><h4>Applications</h4><ul><li><a href="/en/solutions/">All Applications</a></li><li><a href="/en/solutions/profitability.html">Profitability &amp; Portfolio Analytics</a></li><li><a href="/en/solutions/scm.html">SCM Applications</a></li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li><a href="/en/how-we-work.html">How We Work</a></li><li><a href="/en/insights.html">Insights</a></li><li><a href="/en/company.html">Company</a></li><li><a href="/en/contact.html">Contact</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Nex &amp; Bridge Co., Ltd.</p><div class="footer-legal"><a href="https://nexenbridge.com">nexenbridge.com</a><a href="/en/privacy.html">Privacy Policy</a></div></div>
+  </div>
+</footer>
+<script src="/assets/js/site.js"></script>
+<script defer src="/assets/js/analytics.js"></script>
+</body></html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공급 우선순위 시뮬레이션 | 넥스엔브릿지</title>
+<meta name="description" content="같은 생산라인에서 고객 약정과 제품별 시간당 공헌이익을 반영해 공급안을 비교합니다. 출시 목표와 잔업 조건을 바꾸어 출하량과 주간 비교이익을 확인하는 가상 사례입니다.">
+<link rel="canonical" href="https://nexenbridge.com/ko/solutions/supply-priority.html">
+<meta property="og:title" content="공급 우선순위 시뮬레이션 | 넥스엔브릿지">
+<meta property="og:description" content="같은 생산라인에서 고객 약정과 제품별 시간당 공헌이익을 반영해 공급안을 비교합니다. 출시 목표와 잔업 조건을 바꾸어 출하량과 주간 비교이익을 확인하는 가상 사례입니다.">
+<meta property="og:url" content="https://nexenbridge.com/ko/solutions/supply-priority.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/psi/simulator.css">
+<link rel="stylesheet" href="/assets/psi/app.css">
+<script defer src="/assets/psi/app.js"></script>
+</head>
+<body>
+<nav class="site-nav" aria-label="주 메뉴">
+  <a href="/ko/" class="logo">Nex <span>&amp;</span> Bridge</a>
+  <button class="nav-burger" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="primary-menu"><span></span><span></span><span></span></button>
+  <ul class="nav-menu" id="primary-menu">
+    <li class="has-mega">
+      <a href="/ko/services/">서비스</a>
+      <button class="submenu-toggle" type="button" aria-label="서비스 하위메뉴" aria-expanded="false" aria-controls="services-menu"><span class="chev"></span></button>
+      <div class="mega-menu" id="services-menu">
+        <div class="mega-overview"><a href="/ko/services/" class="mega-featured">서비스 전체 보기 →</a></div>
+        <div class="mega-col"><div class="mega-col-title">전략·지식</div><a href="/ko/services/platform-assessment.html">AI 전략·아키텍처</a><a href="/ko/services/knowledge.html">Enterprise Knowledge Engineering</a></div>
+        <div class="mega-col"><div class="mega-col-title"><a href="/ko/services/data-platform.html">데이터 플랫폼·엔지니어링</a></div><a href="/ko/services/snowflake/" class="mega-featured">Snowflake Services</a><a href="/ko/services/snowflake/data-foundation.html">AI-Ready Data Foundation</a><a href="/ko/services/snowflake/sap-migration.html">SAP to Snowflake Migration</a><a href="/ko/services/snowflake/data-engineering.html">Data Engineering &amp; Integration</a><a href="/ko/services/snowflake/managed-services.html">FinOps &amp; Managed Services</a></div>
+        <div class="mega-col"><div class="mega-col-title">Application·운영</div><a href="/ko/services/solution.html">Agentic Analytics &amp; Applications</a><a href="/ko/services/agentops.html">AgentOps &amp; Managed Operations</a></div>
+      </div>
+    </li>
+    <li class="has-mega">
+      <a href="/ko/solutions/">Applications</a>
+      <button class="submenu-toggle" type="button" aria-label="Applications 하위메뉴" aria-expanded="false" aria-controls="applications-menu"><span class="chev"></span></button>
+      <div class="mega-menu mega-applications" id="applications-menu">
+        <a href="/ko/solutions/" class="mega-featured">Applications 전체 보기 →</a>
+        <a href="/ko/solutions/profitability.html">Profitability &amp; Portfolio Analytics</a>
+        <a href="/ko/solutions/scm.html">SCM Applications</a>
+      </div>
+    </li>
+    <li><a href="/ko/how-we-work.html">일하는 방식</a></li>
+    <li><a href="/ko/insights.html">Insights</a></li>
+    <li><a href="/ko/company.html">회사소개</a></li>
+    <li><a href="/ko/contact.html" class="nav-cta">문의하기</a></li>
+    <li><div class="lang-switch"><a href="/ko/solutions/supply-priority.html" aria-current="true">KO</a><a href="/en/solutions/scm.html">EN</a></div></li>
+  </ul>
+</nav>
+<main class="psi-sim" id="main-content">
+<section class="lead-section" id="intro"><div class="wrap lead-grid"><div><p class="service-name">Enterprise Knowledge Engineering</p>
+<h1>결품이 예상되는 다음 주,<br>어떤 주문을 먼저 채울까요?</h1>
+<p class="lead-copy">출시를 앞둔 고객에게는 공급 약정이 있고, 두 제품은 같은 생산라인을 씁니다. 지식 그래프에서 적용 기준을 찾아 생산·판매·재고 계획과 결합하고 공급안별 손익을 계산합니다.</p></div>
+<aside class="purchase"><span>2주차 · 기존 생산계획</span><strong>확정 수요 200개</strong><div class="purchase-days"><b>60개 부족</b></div><p>출시 제품 A 20개 · 표준 제품 B 40개</p></aside></div></section>
+<section class="story wrap" id="story"><header class="case-heading"><p class="kicker">PSI · 가상 데이터 예시</p><h2>공급 부족의 발견부터 생산 배정까지</h2></header>
+<div id="psi"></div><div id="fallback"><p>1주차 말 재고는 A와 B 각 20개입니다. 2주차 정규 계획으로는 A 60개, B 80개를 출하할 수 있습니다. 전략 고객의 A 최소공급 60개, 출시 목표 80개, 공유 설비의 생산속도와 교체비를 적용해 공급안을 비교합니다. 잔업 4시간이 승인되고 시간당 추가비가 40만 원이면, 전량 공급안의 주간 비교이익은 800만 원입니다.</p></div>
+<p class="case-note">설명용 주간 모형입니다. 수요는 주말 납기 확정 주문이며 생산분은 주내 출하할 수 있습니다. 금액은 만 원 단위입니다.</p>
+<p class="case-note"><a href="/ko/#supply-priority">← 공급 우선순위 사례로 돌아가기</a></p></section>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand"><div class="logo">Nex <span>&amp;</span> Bridge</div><p>현업과 컨설팅 경험을 바탕으로 기업의 지식·데이터와 AI Application을 설계·구현합니다.</p></div>
+      <div class="footer-col"><h4>서비스</h4><ul><li><a href="/ko/services/">서비스 전체 보기</a></li><li><a href="/ko/services/platform-assessment.html">AI 전략·아키텍처</a></li><li><a href="/ko/services/knowledge.html">Enterprise Knowledge Engineering</a></li><li><a href="/ko/services/data-platform.html">데이터 플랫폼·엔지니어링</a></li><li><a href="/ko/services/solution.html">Agentic Analytics &amp; Applications</a></li><li><a href="/ko/services/agentops.html">AgentOps &amp; Managed Operations</a></li><li><a href="/ko/services/snowflake/">Snowflake Services</a></li></ul></div>
+      <div class="footer-col"><h4>Applications</h4><ul><li><a href="/ko/solutions/">Applications 전체 보기</a></li><li><a href="/ko/solutions/profitability.html">Profitability &amp; Portfolio Analytics</a></li><li><a href="/ko/solutions/scm.html">SCM Applications</a></li></ul></div>
+      <div class="footer-col"><h4>회사</h4><ul><li><a href="/ko/how-we-work.html">일하는 방식</a></li><li><a href="/ko/insights.html">Insights</a></li><li><a href="/ko/company.html">회사소개</a></li><li><a href="/ko/contact.html">문의하기</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Nex &amp; Bridge Co., Ltd.</p><div class="footer-legal"><a href="https://nexenbridge.com">nexenbridge.com</a><a href="/ko/privacy.html">개인정보처리방침</a></div></div>
+  </div>
+</footer>
+<script src="/assets/js/site.js"></script>
+<script defer src="/assets/js/analytics.js"></script>
+</body></html>

@@ -1,0 +1,199 @@
+/* Scoped to the supply-priority simulator. */
+.psi-sim { background: var(--bg2); }
+.psi-sim .wrap { width: min(1190px, calc(100% - 60px)); margin-inline: auto; }
+.psi-sim .lead-section { padding: clamp(27px, 4vw, 60px) 0; background: linear-gradient(108deg,var(--navy2),var(--navy)); color: var(--white); }
+.psi-sim .lead-grid { display: grid; grid-template-columns: 1.65fr 1fr; align-items: center; gap: clamp(22px, 7vw, 100px); }
+.psi-sim .service-name { font: 650 .81rem/1.5 var(--font-en); color: var(--bg4); margin-bottom: 9px; letter-spacing: .045em; }
+.psi-sim .lead-grid h1 { font-size: clamp(1.9rem,3.6vw,3.3rem); letter-spacing: -.055em; line-height: 1.18; word-break: keep-all; }
+.psi-sim .lead-copy { max-width: 55ch; color: var(--bg3); margin-top: 14px; line-height: 1.7; word-break: keep-all; }
+.psi-sim .purchase { border-left: 2px solid var(--accent3); padding: 4px 0 4px clamp(14px,2.6vw,36px); }
+.psi-sim .purchase > span, .psi-sim .purchase p { color: var(--bg4); font-size: .83rem; }
+.psi-sim .purchase > strong { display: block; font-size: 1.12rem; margin: 4px 0; }
+.psi-sim .purchase small { font-weight: 450; margin-left: .4em; color: var(--bg3); }
+.psi-sim .purchase-days { display: flex; align-items: center; gap: 16px; font: 650 clamp(1.7rem,3.3vw,3rem)/1.3 var(--font-en); font-variant-numeric: tabular-nums; }
+.psi-sim .purchase-days b:first-child { color: var(--bg4); }
+.psi-sim .purchase-days span { color: var(--accent3); }
+.psi-sim .story { padding: clamp(27px,3.8vw,53px) 0 30px; }
+.psi-sim .kicker, .psi-sim .pane-label { color: var(--navy); font-size: .78rem; font-weight: 750; letter-spacing: .025em; }
+.psi-sim .case-heading h2 { font-size: clamp(1.45rem,2.45vw,2.2rem); color: var(--navy2); line-height: 1.35; margin-top: 5px; letter-spacing: -.045em; word-break: keep-all; }
+.psi-sim button { font: inherit; cursor: pointer; }
+.psi-sim .stages { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; margin: 20px 0 10px; position: static; }
+.psi-sim .stages button { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 12px 4px; border: 1px solid var(--bg4); border-radius: 6px; background: var(--white); color: var(--text2); font-weight: 680; }
+.psi-sim .stages button span { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; border: 1px solid var(--bg4); font-size: .8rem; }
+.psi-sim .stages button[aria-current] { color: var(--white); background: var(--navy); border-color: var(--navy); }
+.psi-sim .workspace { display: grid; grid-template-columns: 1.1fr 1fr; border: 1px solid var(--bg4); background: var(--white); border-radius: 12px; overflow: hidden; align-items: stretch; }
+.psi-sim .map-pane, .psi-sim .scene-body { min-width: 0; padding: clamp(16px,2.1vw,30px); }
+.psi-sim .map-pane { border-right: 1px solid var(--bg4); background: linear-gradient(var(--white),var(--bg2)); }
+.psi-sim .pane-label span { color: var(--accent3); padding-inline: 3px; }
+.psi-sim .workspace h3 { margin-block: 5px 12px; color: var(--navy2); font-size: clamp(1.2rem,1.7vw,1.5rem); line-height: 1.4; letter-spacing: -.035em; word-break: keep-all; }
+.psi-sim details { margin-top: 11px; font-size: .82rem; }
+.psi-sim summary { color: var(--navy); cursor: pointer; font-weight: 650; }
+.psi-sim details p { padding: 6px 0; }
+.psi-sim .next-action { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 16px; padding: 9px 15px; border-radius: 5px; border: 0; background: var(--navy); color: var(--white); font-size: .87rem; font-weight: 680; }
+.psi-sim .next-action:hover { background: var(--navy2); }
+.psi-sim table { width: 100%; border-collapse: collapse; margin-block: 7px; text-align: left; }
+.psi-sim td, .psi-sim th { padding: 4px 3px; border-bottom: 1px solid var(--bg4); }
+.psi-sim .case-note { margin-top: 10px; font-size: .77rem; color: var(--text2); }
+.psi-sim .case-note, .psi-sim #fallback { word-break: keep-all; }
+.psi-sim #fallback { margin-block: 12px; }
+@media(max-width:780px) {
+.psi-sim .wrap { width: calc(100% - 32px); }
+.psi-sim .workspace { grid-template-columns: 1fr; }
+.psi-sim .map-pane { border-right: 0; border-bottom: 1px solid var(--bg4); }
+}
+@media(max-width:570px) {
+.psi-sim .lead-grid { grid-template-columns: 1fr; gap: 16px; }
+.psi-sim .lead-section { padding: 25px 0; }
+.psi-sim .purchase { display:grid; grid-template-columns: 1fr auto; align-items:center; column-gap:8px; }
+.psi-sim .purchase-days { grid-column:2; grid-row:1 / span 2; gap:6px; }
+.psi-sim .purchase p { grid-column:1/-1; }
+.psi-sim .stages button { font-size:.78rem; gap:3px; }
+.psi-sim .stages button span { width:18px;height:18px; font-size:.68rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+html { scroll-behavior: auto; }
+.psi-sim .spotlight-card__light, .psi-sim .spotlight-card__edge { display:none; }
+}
+.psi-sim [hidden] { display:none!important }
+.psi-sim .purchase-days b:first-child { color:var(--white) }
+.psi-sim .compare-layout h3 { font-size:clamp(1.05rem,1.65vw,1.45rem);line-height:1.45;letter-spacing:-.03em;color:var(--navy2) }
+.psi-sim .psi-table, .psi-sim .compare-table { width:100%;font-size:.9rem;font-variant-numeric:tabular-nums }
+.psi-sim caption { text-align:left;color:var(--text2);font-size:.8rem;padding:7px 0 }
+.psi-sim .psi-table th, .psi-sim .psi-table td, .psi-sim .compare-table th, .psi-sim .compare-table td { padding:9px 8px;text-align:right;border-bottom:1px solid var(--bg4) }
+.psi-sim .psi-table th:first-child, .psi-sim .compare-table th:first-child { text-align:left }
+.psi-sim .psi-table thead, .psi-sim .compare-table thead { background:var(--bg2);color:var(--navy2) }
+.psi-sim .risk-row td:last-child { color:var(--red);font-weight:700 }
+.psi-sim .micro { font-size:.76rem;color:var(--text2);margin-top:8px }
+.psi-sim .switches, .psi-sim .relation-buttons { display:flex;gap:7px;margin:14px 0 }
+.psi-sim .switches button, .psi-sim .relation-buttons button { width:100%;min-height:42px;font:700 .87rem var(--font);color:var(--navy);border:1px solid var(--bg4);border-radius:5px;background:transparent }
+.psi-sim .switches button[aria-pressed=true], .psi-sim .relation-buttons .spotlight-card:has([aria-pressed=true]) { background:var(--navylight);border-color:var(--navy) }
+.psi-sim .bar { background:repeating-linear-gradient(-45deg,var(--bg3),var(--bg3) 4px,var(--white) 4px,var(--white) 8px);height:25px;border-radius:5px;overflow:hidden;margin:14px 0 6px;border:1px solid var(--bg4) }
+.psi-sim .bar>div { height:100%;background:linear-gradient(95deg,var(--navy),var(--accent2)) }
+.psi-sim .bar-legend, .psi-sim .flags { display:flex;align-items:center;justify-content:space-between;gap:10px }
+.psi-sim .bar-legend { color:var(--navy);font-size:.85rem }
+.psi-sim .bar-legend strong { color:var(--red) }
+.psi-sim .reason, .psi-sim .source-box { margin:15px 0;padding:9px 12px;background:var(--bg2);border-left:3px solid var(--accent2) }
+.psi-sim .relation-buttons { display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) }
+.psi-sim .relation-buttons .spotlight-card { padding:0;border:1px solid var(--bg4);border-radius:5px;background:var(--white);box-shadow:none }
+.psi-sim .relation-buttons button { border:0 }
+.psi-sim .relation-buttons button:focus-visible { outline-offset:-4px }
+.psi-sim .path { display:grid;justify-items:center;padding:18px;background-image:radial-gradient(var(--bg4) 1px,transparent 1px);background-size:14px 14px;border-radius:8px }
+.psi-sim .hop { text-align:center }
+.psi-sim .hop strong { display:inline-block;padding:6px 18px;min-width:170px;background:var(--white);border:1px solid var(--accent2);border-radius:6px;color:var(--navy2) }
+.psi-sim .hop:first-child strong { background:var(--navy);color:white }
+.psi-sim .link-label { display:flex;justify-content:center;align-items:center;gap:6px;color:var(--text2);font-size:.7rem;min-height:26px }
+.psi-sim .link-label i { display:inline-block;width:2px;height:22px;background:var(--accent2);transform-origin:top }
+.psi-sim .compare-layout { padding:clamp(14px,2.3vw,30px);background:var(--white);border:1px solid var(--bg4);border-radius:10px }
+.psi-sim .compare-controls { display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center }
+.psi-sim .compare-controls>div:first-child { margin-right:auto }
+.psi-sim .flags { flex-wrap:wrap;justify-content:flex-start }
+.psi-sim .flags label, .psi-sim .slider { font-size:.85rem;font-weight:600;color:var(--text2) }
+.psi-sim input { accent-color:var(--navy) }
+.psi-sim .flags input { margin-right:4px }
+.psi-sim .slider { display:block }
+.psi-sim .slider b { margin-left:6px;color:var(--navy) }
+.psi-sim .slider input { display:block;width:100%;height:20px }
+.psi-sim .scroll-table { overflow-x:auto }
+.psi-sim .compare-table th:last-child, .psi-sim .compare-table td:last-child { text-align:left }
+.psi-sim .compare-table td { white-space:nowrap }
+.psi-sim .compare-table button { background:transparent;color:var(--navy);border:none;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px }
+.psi-sim .compare-table .selected { background:var(--navylight) }
+.psi-sim .explain { display:grid;grid-template-columns:2fr 1fr;gap:20px;padding:14px;background:var(--bg2);border-radius:6px;margin-top:13px }
+.psi-sim .explain p, .psi-sim .compare-layout details p { font-size:.85rem;color:var(--text2);line-height:1.6;word-break:keep-all }
+.psi-sim .explain aside { border-left:2px solid var(--accent2);padding-left:12px }
+.psi-sim .explain aside strong { font-size:.9rem;color:var(--navy) }
+@media(max-width:650px) {
+.psi-sim .relation-buttons { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.psi-sim .explain { grid-template-columns:1fr;gap:10px }
+.psi-sim .compare-controls { display:grid }
+.psi-sim .psi-table th, .psi-sim .psi-table td { padding:7px 3px;font-size:.78rem }
+.psi-sim .compare-table { min-width:530px }
+.psi-sim .stages button { font-size:.72rem }
+.psi-sim .bar-legend { font-size:.8rem }
+.psi-sim .compare-layout { min-width:0 }
+.psi-sim .purchase-days b { font-size:1.35rem }
+.psi-sim .purchase p { padding-top:4px }
+}
+@media(prefers-reduced-motion:reduce) {
+.psi-sim .spotlight-card__light, .psi-sim .spotlight-card__edge { display:none }
+}
+.psi-sim .proposal-studio { position: relative;
+  isolation: isolate;
+  margin-bottom: clamp(18px, 3vw, 32px);
+  padding: clamp(16px, 3vw, 34px);
+  color: var(--white);
+  background: radial-gradient(ellipse at 75% 18%, var(--navy) 0%, transparent 49%), var(--navy2);
+  border-radius: 9px;
+  overflow: hidden;
+  word-break: keep-all;
+  overflow-wrap: anywhere; }
+.psi-sim .proposal-studio::before { content: ''; position: absolute; z-index: -1; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,.14) .8px, transparent .9px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(100deg, transparent 15%, black); }
+.psi-sim .studio-top, .psi-sim .studio-label, .psi-sim .option-top, .psi-sim .option-numbers { display: flex; align-items: center; }
+.psi-sim .studio-top { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.psi-sim .studio-label { gap: .55rem; flex-wrap: wrap; font-weight: 720; font-size: .9rem; }
+.psi-sim .studio-label i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent3); box-shadow: 0 0 13px var(--accent3); }
+.psi-sim .studio-label small { font-size: .73rem; font-weight: 500; color: var(--bg4); }
+.psi-sim .replay { border: 1px solid rgba(255,255,255,.4); border-radius: 30px; background: transparent; color: white; padding: 5px 11px; font-size: .8rem; }
+.psi-sim .replay:hover, .psi-sim .replay:focus-visible { background: rgba(255,255,255,.13); }
+.psi-sim .replay span { font-size: 1.1rem; line-height: .8; }
+.psi-sim .proposal-stage { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: clamp(1rem, 3vw, 3rem); padding-block: 14px 16px; }
+.psi-sim .proposal-studio .proposal-voice h3 { font-size: clamp(1.45rem, 2.8vw, 2.6rem); line-height: 1.2; letter-spacing: -.045em; color: white; }
+.psi-sim .proposal-voice p { margin-top: .65rem; color: var(--navylight); font-size: .95rem; max-width: 36ch; }
+.psi-sim .evidence-map { position: relative; height: clamp(156px, 14vw, 190px); }
+.psi-sim .flow-lines { position: absolute; width: 100%; height: 100%; inset: 0; overflow: visible; }
+.psi-sim .flow-lines path { fill: none; vector-effect: non-scaling-stroke; }
+.psi-sim .trace .guide { stroke: rgba(182,219,250,.48); stroke-width: 1.45px; }
+.psi-sim .trace .pulse { stroke: var(--white); stroke-width: 2.4px; stroke-dasharray: .19 .81; opacity: 0; filter: drop-shadow(0 0 3px var(--accent3)); }
+.psi-sim .port { width: 27%; min-height: 30px; position: absolute; transform: translateY(-50%); display: grid; place-items: center; padding: 3px; z-index: 1; text-align: center; font-size: .8rem; font-weight: 600; line-height: 1.28; }
+.psi-sim .input-port { left: 0; background: var(--navy2); border: 1px solid rgba(187,222,255,.52); border-radius: 20px; }
+.psi-sim .output-port { right: 0; color: var(--navy2); background: var(--navylight); border-left: 3px solid var(--accent3); border-radius: 3px; }
+.psi-sim .reasoning-core { position: absolute; width: clamp(64px, 7.3vw, 94px); aspect-ratio: 1; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, var(--accent2), transparent 68%); }
+.psi-sim .reasoning-core b { width: 48%; aspect-ratio: 1; display: grid; place-items: center; color: var(--navy2); background: white; box-shadow: 0 0 20px var(--accent3); border-radius: 50%; font-size: 1.12rem; letter-spacing: -.05em; }
+.psi-sim .reasoning-core i { position: absolute; inset: 8%; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.23); border-top-color: white; border-bottom-color: var(--accent3); transform: rotate(30deg); }
+.psi-sim .reasoning-core i:nth-child(2) { inset: 0; border-style: dashed; opacity: .7; transform: rotate(-20deg); }
+.psi-sim .ai-options { display: grid; grid-template-columns: repeat(var(--option-count), minmax(0, 1fr)); gap: .7rem; }
+.psi-sim .ai-option.spotlight-card { display: flex; flex-direction: column; min-width: 0; background: var(--white); color: var(--text); border: 1px solid var(--bg4); border-radius: 7px; padding: clamp(.8rem, 1.5vw, 1.25rem); box-shadow: none; }
+.psi-sim .ai-option.priority { box-shadow: inset 0 3px var(--accent3); }
+.psi-sim .option-top { justify-content: space-between; gap: .3rem; color: var(--navy); font-size: .76rem; font-weight: 700; }
+.psi-sim .option-top small, .psi-sim .option-numbers small { font-size: .74rem; color: var(--text2); font-weight: 500; }
+.psi-sim .ai-option h4 { font-size: clamp(1.05rem, 1.5vw, 1.35rem); color: var(--navy2); line-height: 1.35; margin: .4rem 0; }
+.psi-sim .ai-option p { font-size: .85rem; line-height: 1.55; color: var(--text2); }
+.psi-sim .option-numbers { justify-content: space-between; gap: .2rem .8rem; align-items: baseline; flex-wrap: wrap; margin-top: auto; padding-top: .8rem; color: var(--navy2); }
+.psi-sim .option-numbers > span { font-size: .83rem; }
+.psi-sim .option-numbers strong { font-size: 1.1rem; }
+.psi-sim .option-numbers small { white-space: nowrap; }
+.psi-sim .option-math { align-self: flex-start; padding: .4rem 0 .1rem; background: transparent; border: 0; color: var(--navy); font-size: .81rem; text-decoration: underline; text-underline-offset: 3px; }
+.psi-sim .proposal-studio .model-note { font-size: .73rem; color: var(--navylight); margin-top: .8rem; }
+.psi-sim .proposal-calculations { margin-top: 1.15rem; border-top: 1px solid var(--bg4); scroll-margin-top: 20px; }
+.psi-sim .proposal-calculations > summary { padding: .8rem 0; font-size: .92rem; }
+.psi-sim .ai-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+.psi-sim .trace-in .pulse { animation: psi-trace-forward .48s ease-out both; }
+.psi-sim .trace-out .pulse { animation: psi-trace-forward .55s ease-out .24s both; }
+.psi-sim .reasoning-core i { animation: psi-orbit .8s ease-out; }
+.psi-sim .reasoning-core i:nth-child(2) { animation-direction: reverse; }
+.psi-sim .ai-option { animation: psi-option-in .44s cubic-bezier(.2,.65,.25,1) var(--delay) backwards; }
+.psi-sim .ai-option.priority { --entry-opacity: .9; }
+@keyframes psi-trace-forward { 0% {stroke-dashoffset:.19;opacity:0} 20% {opacity:1} 80% {opacity:1} 100% {stroke-dashoffset:-.81;opacity:0} }
+@keyframes psi-orbit { from { rotate: -80deg; } to { rotate: 0deg; } }
+@keyframes psi-option-in { from { opacity: var(--entry-opacity, 0); transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+@media (max-width: 760px) {
+.psi-sim .compare-layout { padding: .7rem; }
+.psi-sim .proposal-stage { grid-template-columns: 1fr; gap: .15rem; padding: 18px 0 9px; }
+.psi-sim .proposal-voice { min-height: 6rem; }
+.psi-sim .proposal-voice p { max-width: 48ch; font-size: .87rem; }
+.psi-sim .evidence-map { height: 135px; }
+.psi-sim .ai-options { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+.psi-sim .proposal-studio { padding: .75rem; }
+.psi-sim .port { font-size: .72rem; }
+.psi-sim .studio-label { gap: .36rem; }
+.psi-sim .option-numbers { gap: .15rem .4rem; }
+}
+.psi-sim { padding-top: var(--nav-h); }
+.psi-sim :focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }

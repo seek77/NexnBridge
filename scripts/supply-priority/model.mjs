@@ -25,11 +25,14 @@ export function evaluate(plan, settings) {
   const contribution = Math.round(items.reduce((sum, item) => sum + item.margin, 0) * 100) / 100;
   const setupCost = change ? rules.changeCost : 0;
   const extraCost = overtime * settings.hourCost;
+  const profitBeforeDelay = contribution - setupCost - extraCost;
+  // Charge the additional cost once per B unit still unshipped at the weekly deadline.
+  const delayCost = items[1].shortage * (settings.bDelayWon ?? 0) / 10000;
   const reasons = [];
   if (items[0].shipped < rules.floor) reasons.push('계약 하한 미달');
   if (settings.requireLaunch && items[0].shipped < rules.launch) reasons.push('출시 목표 미달');
   if (overtime > (settings.allowOvertime ? rules.overtimeLimit : 0)) reasons.push('잔업 가용시간 초과');
-  return { ...plan, items, hours, overtime, contribution, setupCost, extraCost, profit: contribution - setupCost - extraCost, reasons };
+  return { ...plan, items, hours, overtime, contribution, setupCost, extraCost, profitBeforeDelay, delayCost, profit: profitBeforeDelay - delayCost, reasons };
 }
 export const relations = [
   { name: '고객 약정', path: ['제품 A', '전략 고객 주문', '최소공급 조항'], labels: ['납품 대상', '적용 계약'], value: '주 60개 의무', note: '2주차 A를 60개 미만 공급하는 안은 실행 후보에서 제외합니다.', source: '계약 C-01 §4 · 2주차 유효' },

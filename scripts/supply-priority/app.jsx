@@ -6,10 +6,11 @@ import SpotlightCard from './SpotlightCard.jsx';
 import SupplyProposals from './SupplyProposals.jsx';
 import { products, plans, net, rules, evaluate, relations, unitMargin } from './model.mjs';
 
-const defaults = { allowOvertime: true, requireLaunch: false, hourCost: 40 };
+const defaults = { allowOvertime: true, requireLaunch: false, hourCost: 40, bDelayWon: 0 };
 const base = evaluate(plans[0], defaults);
 const steps = ['주별 결품 예측', '판단 기준 탐색', '우선순위·손익 비교'];
 const won = n => n.toLocaleString('ko-KR') + '만 원';
+const perUnitWon = n => n.toLocaleString('ko-KR') + '원';
 
 function Next({ children, onClick }) {
   return <button className="next-action" onClick={onClick}>{children}<span aria-hidden="true">→</span></button>;
@@ -59,14 +60,19 @@ function Knowledge({ next }) {
 
 function Comparison({ active }) {
   const [settings, setSettings] = useState(() => {
-    const capacity = new URLSearchParams(window.location.search).get('capacity');
-    return capacity === 'regular' ? { ...defaults, allowOvertime: false } : defaults;
+    const params = new URLSearchParams(window.location.search);
+    return { ...defaults, allowOvertime: params.get('capacity') !== 'regular', bDelayWon: params.get('scenario') === 'late-b' ? 20000 : 0 };
   });
   const [inspect, setInspect] = useState(null);
   const calculations = useRef(null);
   const results = plans.map(p=>evaluate(p,settings));
   const feasible = results.filter(p=>!p.reasons.length).sort((a,b)=>b.profit-a.profit || b.items[0].shipped-a.items[0].shipped || b.items[1].shipped-a.items[1].shipped);
   const best = feasible[0];
+  const runnerUp = feasible[1];
+  const tied = feasible.filter(plan => plan.profit === best.profit);
+  const launch = results.find(plan => plan.id === 'launch');
+  const additionalLateUnits = launch.items[1].shortage - base.items[1].shortage;
+  const regularBreakEvenWon = (launch.profitBeforeDelay - base.profitBeforeDelay) * 10000 / additionalLateUnits;
   const selected = results.find(p=>p.id===inspect) ?? best;
   function update(changes) {setSettings(s=>({...s,...changes}));setInspect(null);}
   function inspectPlan(id) {
@@ -76,24 +82,45 @@ function Comparison({ active }) {
     calculations.current.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
   return <div className="compare-layout">
-    {active && <SupplyProposals feasible={feasible} settings={settings} onInspect={inspectPlan}/>}
+    <section className="delay-scenario" aria-labelledby="delay-title">
+      <div>
+        <h3 id="delay-title">B 납기가 밀리면 어느 안이 유리할까요?</h3>
+        <label className="delay-label" htmlFor="b-delay">B 한 개당 지연 비용 <strong>{perUnitWon(settings.bDelayWon)}</strong></label>
+        <input id="b-delay" type="range" min="0" max="30000" step="1000" value={settings.bDelayWon}
+          aria-valuetext={perUnitWon(settings.bDelayWon)} aria-describedby="delay-basis"
+          onChange={e=>update({bDelayWon:Number(e.target.value)})}/>
+        <div className="delay-scale" aria-hidden="true"><span>0원</span><span>30,000원</span></div>
+        <p id="delay-basis">이번 주 납기를 넘긴 B 한 개에 지체상금이나 추가 배송비가 한 번 발생한다고 가정합니다.</p>
+      </div>
+      <div className="delay-verdict" role="status">
+        <span>현재 조건에서 유리한 공급안</span>
+        <h4>{tied.length > 1 ? '비교이익 동률' : best.name}</h4>
+        <strong>{won(best.profit)}</strong>
+        <p>{tied.length > 1 ? tied.map(plan=>plan.name).join(' · ') + '의 이익이 같습니다.'
+          : runnerUp ? runnerUp.name + '보다 ' + won(best.profit - runnerUp.profit) + ' 유리합니다.'
+          : '선택한 공급 조건을 충족하는 유일한 안입니다.'}</p>
+      </div>
+      <p className="delay-threshold">정규 8시간에 A 60개와 80개 중 선택할 때, A 80개안은 B를 {additionalLateUnits}개 더 늦게 보냅니다. B 한 개당 지연 비용이 <b>{perUnitWon(regularBreakEvenWon)}</b>이면 두 안의 이익이 같아집니다.</p>
+    </section>
     <div className="compare-controls"><div><div className="pane-label">배정 정책 / 2주차</div><h3>조건이 달라지면 우선안도 바뀝니다</h3></div>
       <div className="flags"><label><input type="checkbox" checked={settings.allowOvertime} onChange={e=>update({allowOvertime:e.target.checked})}/>잔업 4시간 승인</label>
       <label><input type="checkbox" checked={settings.requireLaunch} onChange={e=>update({requireLaunch:e.target.checked})}/>출시 목표 80개 필수</label></div>
       <label className="slider">잔업 시간당 추가비 <b>{won(settings.hourCost)}</b><input type="range" min="20" max="80" step="2" value={settings.hourCost} onChange={e=>update({hourCost:Number(e.target.value)})}/></label>
     </div>
+    {active && <SupplyProposals feasible={feasible} settings={settings} onInspect={inspectPlan}/>}
     <details className="proposal-calculations" ref={calculations}><summary>네 가지 생산안의 계산 근거와 제외 사유</summary>
     <div className="scroll-table"><table className="compare-table"><caption>공급안별 계산 결과 · 안을 선택하면 산식을 볼 수 있습니다.</caption>
-      <thead><tr><th>생산안</th><th>A / B 출하</th><th>A / B 부족</th><th>라인 시간</th><th>비교이익</th><th>판정</th></tr></thead><tbody>
+      <thead><tr><th>생산안</th><th>A / B 출하</th><th>A / B 부족</th><th>라인 시간</th><th>B 지연 비용</th><th>비교이익</th><th>판정</th></tr></thead><tbody>
       {results.map(p=><tr className={p.id===selected.id?'selected':''} key={p.id}><th><button aria-pressed={selected.id===p.id} onClick={()=>setInspect(p.id)}>{p.name}</button></th>
-        <td>{p.items.map(i=>i.shipped).join(' / ')}</td><td>{p.items.map(i=>i.shortage).join(' / ')}</td><td>{p.hours}시간</td><td>{won(p.profit)}</td><td>{p.reasons.join(' · ') || (p.id===best.id?'우선안':'실행 가능')}</td></tr>)}
+        <td>{p.items.map(i=>i.shipped).join(' / ')}</td><td>{p.items.map(i=>i.shortage).join(' / ')}</td><td>{p.hours}시간</td><td>{won(p.delayCost)}</td><td>{won(p.profit)}</td><td>{p.reasons.join(' · ') || (tied.length > 1 && p.profit === best.profit ? '최고 이익 동률' : p.id===best.id?'우선안':'실행 가능')}</td></tr>)}
       </tbody></table></div>
-    <div className="explain" aria-live="polite"><div><div className="pane-label">계산 근거 / {selected.name}</div><h3>{won(selected.contribution)} − {won(selected.setupCost)} − {won(selected.extraCost)} = {won(selected.profit)}</h3>
-      <p>출하 공헌이익 − 교체 가동비 − 잔업 추가비. A {selected.items[0].shipped}개 × {won(unitMargin(products[0]))}과 B {selected.items[1].shipped}개 × {won(unitMargin(products[1]))}의 공헌이익을 합산합니다.</p>
+    <div className="explain" aria-live="polite"><div><div className="pane-label">계산 근거 / {selected.name}</div><h3>{won(selected.contribution)} − {won(selected.setupCost)} − {won(selected.extraCost)} − {won(selected.delayCost)} = {won(selected.profit)}</h3>
+      <p>출하 공헌이익 − 교체비 − 잔업 추가비 − B 지연 비용. 출하 공헌이익은 A {selected.items[0].shipped}개 × {won(unitMargin(products[0]))}과 B {selected.items[1].shipped}개 × {won(unitMargin(products[1]))}의 합입니다.</p>
+      <p>B 미출하 {selected.items[1].shortage}개 × 개당 {perUnitWon(settings.bDelayWon)} = 지연 비용 {won(selected.delayCost)}입니다.</p>
       <p>생산은 A {selected.production[0]}개({selected.items[0].hours}시간), B {selected.production[1]}개({selected.items[1].hours}시간)이며 교체 1시간을 포함합니다. 정규 8시간을 넘는 {selected.overtime}시간에 잔업 단가가 적용됩니다.</p></div>
       <aside><strong>전략 고객 공급 결과</strong><p>계약 최소 {rules.floor}개 / 출시 목표 {rules.launch}개<br/>이 안의 공급량 {selected.items[0].shipped}개</p></aside>
     </div>
-    <details><summary>원가 범위와 우선순위 기준</summary><p>판매가/단위변동원가는 A {products[0].price}/{products[0].variable}만 원, B {products[1].price}/{products[1].variable}만 원입니다. 교체비와 잔업 할증은 단위변동원가에서 제외해 한 번만 차감합니다. 모든 안에 공통인 주간 고정비는 제외합니다. 미출 물량의 장기 손실과 고객 관계 가치는 금액으로 가정하지 않았습니다.</p><p>계약 하한과 선택한 필수 조건을 충족하는 네 가지 후보 중 주간 비교이익이 큰 안을 택합니다. 동률일 때는 A, 이어서 B의 출하량이 많은 안을 택합니다. 출시 목표를 필수로 설정하지 않은 경우 목표 달성 여부는 별도로 확인합니다.</p></details>
+    <details><summary>원가 범위와 우선순위 기준</summary><p>판매가/단위변동원가는 A {products[0].price}/{products[0].variable}만 원, B {products[1].price}/{products[1].variable}만 원입니다. 출하한 수량에만 공헌이익을 인식하고 교체비, 잔업 할증, B 납기 지연에 따른 추가 비용을 각각 한 번 차감합니다. 공통 고정비와 장기 고객 이탈 손실은 계산에서 제외합니다.</p><p>계약 하한과 선택한 필수 조건을 충족하는 네 가지 후보 중 주간 비교이익이 큰 안을 택합니다. 동률이면 A, 이어서 B 출하량이 많은 순서로 표시합니다.</p></details>
   </details></div>;
 }
 

@@ -79,7 +79,7 @@
           <p class="shipment">A 80개 · B 40개 출하 <strong>736만 원</strong></p>
         </div>
         <dl class="shift-result" aria-label="B의 두 시간을 A에 옮긴 결과">
-          <div><dt>주간 비교이익</dt><dd><strong>48만 원 증가</strong></dd></div>
+          <div><dt>지연 비용 차감 전 이익</dt><dd><strong>48만 원 증가</strong></dd></div>
           <div><dt>두 제품의 총출하량</dt><dd>140개 → <b>120개</b></dd></div>
           <div><dt>B 주문 중 미출하량</dt><dd>40개 → <b>80개</b></dd></div>
         </dl>
@@ -111,7 +111,7 @@
       <h2 id="choice-heading">20개 덜 보내는데<br>왜 이익은 늘어날까요?</h2>
       <div class="why">
         <p>A는 시간당 10개를 만들고 개당 공헌이익은 8만 원입니다. B는 시간당 20개를 만들고 개당 공헌이익은 2.8만 원입니다. 두 시간을 옮기면 A 20개의 공헌이익 160만 원을 더 얻고, B 40개의 공헌이익 112만 원을 덜 얻습니다. <strong>차이는 48만 원입니다.</strong></p>
-        <p>A 고객은 출시 주문 80개를 모두 받습니다. B 고객이 주문한 120개 중 이번 주에 보내지 못하는 물량은 <strong>40개에서 80개로 늘어납니다.</strong> 주간 비교이익에는 납기 지연에 따른 손실을 포함하지 않았습니다. 영업팀은 B 고객과 남은 80개의 납기를 조율해야 합니다.</p>
+        <p>A 고객은 출시 주문 80개를 모두 받지만 B의 미출하량은 <strong>40개에서 80개로 늘어납니다.</strong> 추가로 늦는 B 40개에 개당 12,000원의 비용이 들면 앞서 얻은 48만 원을 모두 씁니다. 개당 비용이 이 금액을 넘으면 정규 8시간 안에서는 A 60개와 B 80개를 보내는 편이 유리합니다.</p>
       </div>
       <details class="evidence">
         <summary>재고와 원가로 두 금액 확인하기</summary>
@@ -122,10 +122,10 @@
             <li><strong>A 80개 모두 보내기</strong>　80개 × 8만 원 + 40개 × 2.8만 원 − 교체비 16만 원 = <b>736만 원</b></li>
           </ul>
           <p><strong>언제 결과가 뒤집힐까요?</strong> B는 같은 시간에 두 배를 생산하므로 A의 개당 공헌이익이 5.6만 원이면 두 안의 이익이 같습니다. A가 4만 원이라면 같은 두 시간을 옮겨도 A에서 80만 원을 얻고 B에서 112만 원이 줄어, 주간 비교이익이 32만 원 감소합니다.</p>
-          <p>두 안 모두 정규 8시간만 사용합니다. 주간 비교이익은 출하분의 공헌이익에서 품목 교체비와 발생한 잔업 추가비를 뺀 값입니다. 출시 일정과 고객 관계의 장기 가치는 영업 판단에 남겨둡니다.</p>
+          <p>위 두 금액은 정규 8시간을 쓰고 B 지연 비용을 0원으로 둔 결과입니다. 시뮬레이터에서는 각 안에서 늦는 B 전체 수량에 개당 지연 비용을 적용합니다. 출시 일정과 고객 관계의 장기 가치는 영업 판단에 남겨둡니다.</p>
         </div>
       </details>
-      <a class="sim-link" href="/ko/solutions/supply-priority.html?view=compare&amp;capacity=regular#story">같은 조건에서 잔업 효과도 비교하기 <span aria-hidden="true">→</span></a>
+      <a class="sim-link" href="/ko/solutions/supply-priority.html?view=compare&amp;capacity=regular&amp;scenario=late-b#story">B 한 개가 늦을 때 2만 원이 든다면? 공급안 비교하기 <span aria-hidden="true">→</span></a>
     </section>
 
     <footer class="story-end">

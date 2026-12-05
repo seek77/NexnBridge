@@ -28,11 +28,12 @@ function EvidenceMap({ feasible }) {
 function ProposalRun({ feasible, settings, onInspect }) {
   const required = settings.requireLaunch ? rules.launch : rules.floor;
   const available = rules.regularHours + (settings.allowOvertime ? rules.overtimeLimit : 0);
+  const topIsTied = feasible.length > 1 && feasible[0].profit === feasible[1].profit;
   return <>
     <div className="proposal-stage">
       <div className="proposal-voice">
         <h3>가능한 공급안 {feasible.length}개를 제안합니다.</h3>
-        <p>A를 {required}개 이상 보내고 {available}시간 안에 생산할 수 있는 안을 주간 비교이익 순으로 정리했습니다.</p>
+        <p>A를 {required}개 이상 보내고 {available}시간 안에 생산할 수 있는 안을 B 지연 비용 차감 후 이익 순으로 정리했습니다.</p>
       </div>
       <EvidenceMap feasible={feasible} />
     </div>
@@ -40,7 +41,7 @@ function ProposalRun({ feasible, settings, onInspect }) {
       {feasible.map((plan, i) => <SpotlightCard key={plan.id} className={'ai-option' + (i === 0 ? ' priority' : '')}
         theme="light" shape="beam" spotlightColor="var(--accent3)" flare={false}
         style={{ '--delay': (i * 120) + 'ms' }}>
-        <div className="option-top"><span>{i === 0 ? '우선 제안' : '대안'}</span><small>{plan.hours}시간 가동</small></div>
+        <div className="option-top"><span>{topIsTied && plan.profit === feasible[0].profit ? '최고 이익 동률' : i === 0 ? '우선 제안' : '대안'}</span><small>{plan.hours}시간 가동</small></div>
         <h4>{plan.name}</h4>
         <p>{plan.description}</p>
         <div className="option-numbers">
@@ -50,11 +51,11 @@ function ProposalRun({ feasible, settings, onInspect }) {
         <dl className="option-quantities">
           <div><dt>출하</dt><dd>A {plan.items[0].shipped}개 · B {plan.items[1].shipped}개</dd></div>
           <div><dt>미출하</dt><dd>A {plan.items[0].shortage}개 · B {plan.items[1].shortage}개</dd></div>
+          <div><dt>B 지연 비용</dt><dd>{plan.delayCost.toLocaleString('ko-KR')}만 원</dd></div>
         </dl>
         <button className="option-math" onClick={() => onInspect(plan.id)} aria-label={plan.name + ' 계산 근거 보기'}>계산 근거 보기 <span aria-hidden="true">↗</span></button>
       </SpotlightCard>)}
     </div>
-    <span className="ai-sr-only" role="status">실행 가능한 공급안 {feasible.length}개. 우선 제안은 {feasible[0].name}, 주간 비교이익 {feasible[0].profit}만 원입니다.</span>
   </>;
 }
 

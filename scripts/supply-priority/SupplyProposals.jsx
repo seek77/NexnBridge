@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useReducedMotion } from 'motion/react';
 import SpotlightCard from './SpotlightCard.jsx';
 import { plans, rules } from './model.mjs';
 
@@ -61,12 +60,13 @@ function ProposalRun({ feasible, settings, onInspect }) {
 }
 
 export default function SupplyProposals({ feasible, settings, onInspect }) {
-  const reduced = useReducedMotion();
-  const [replay, setReplay] = useState(0);
-  return <div className="proposal-studio" aria-label="AI 공급안 제안 시연">
+  const [mapPaused, setMapPaused] = useState(false);
+  return <div className="proposal-studio" data-map-paused={mapPaused} aria-label="AI 공급안 제안 시연">
     <div className="studio-top"><span className="studio-label"><i aria-hidden="true"/>AI 공급안 제안 <small>가상 데이터 시연</small></span>
-      {!reduced && <button className="replay" onClick={() => setReplay(n => n + 1)}><span aria-hidden="true">↻</span> 다시 재생</button>}</div>
-    <ProposalRun key={`${replay}-${settings.allowOvertime}-${settings.requireLaunch}`} feasible={feasible} settings={settings} onInspect={onInspect}/>
+      <button type="button" className="map-playback" onClick={() => setMapPaused(paused => !paused)}>
+        <span aria-hidden="true">{mapPaused ? '▶' : 'Ⅱ'}</span> {mapPaused ? 'AI 도식 재생' : 'AI 도식 일시정지'}
+      </button></div>
+    <ProposalRun feasible={feasible} settings={settings} onInspect={onInspect}/>
     <p className="model-note">시연에서는 미리 정한 생산안 {plans.length}개를 예시 데이터로 계산합니다.</p>
   </div>;
 }

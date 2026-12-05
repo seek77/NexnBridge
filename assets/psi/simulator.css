@@ -153,9 +153,10 @@ html { scroll-behavior: auto; }
 .psi-sim .studio-label { gap: .55rem; flex-wrap: wrap; font-weight: 720; font-size: .9rem; }
 .psi-sim .studio-label i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent3); box-shadow: 0 0 13px var(--accent3); }
 .psi-sim .studio-label small { font-size: .73rem; font-weight: 500; color: var(--bg4); }
-.psi-sim .replay { border: 1px solid rgba(255,255,255,.4); border-radius: 30px; background: transparent; color: white; padding: 5px 11px; font-size: .8rem; }
-.psi-sim .replay:hover, .psi-sim .replay:focus-visible { background: rgba(255,255,255,.13); }
-.psi-sim .replay span { font-size: 1.1rem; line-height: .8; }
+.psi-sim .map-playback { border: 1px solid rgba(255,255,255,.4); border-radius: 30px; background: transparent; color: white; padding: 5px 11px; font-size: .8rem; }
+.psi-sim .map-playback:hover, .psi-sim .map-playback:focus-visible { background: rgba(255,255,255,.13); }
+.psi-sim .map-playback span { font-size: .85rem; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .psi-sim .map-playback { display:none } }
 .psi-sim .proposal-stage { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: clamp(1rem, 3vw, 3rem); padding-block: 14px 16px; }
 .psi-sim .proposal-studio .proposal-voice h3 { font-size: clamp(1.45rem, 2.8vw, 2.6rem); line-height: 1.2; letter-spacing: -.045em; color: white; }
 .psi-sim .proposal-voice p { margin-top: .65rem; color: var(--navylight); font-size: .95rem; max-width: 36ch; }
@@ -192,14 +193,16 @@ html { scroll-behavior: auto; }
 .psi-sim .proposal-calculations > summary { padding: .8rem 0; font-size: .92rem; }
 .psi-sim .ai-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
-.psi-sim .trace-in .pulse { animation: psi-trace-forward .48s ease-out both; }
-.psi-sim .trace-out .pulse { animation: psi-trace-forward .55s ease-out .24s both; }
-.psi-sim .reasoning-core i { animation: psi-orbit .8s ease-out; }
+.psi-sim .trace .pulse { animation: psi-trace-forward 3.2s ease-in-out infinite; }
+.psi-sim .trace-out .pulse { animation-delay: 1.15s; }
+.psi-sim .reasoning-core i { animation: psi-orbit 10s linear infinite; }
 .psi-sim .reasoning-core i:nth-child(2) { animation-direction: reverse; }
+.psi-sim .proposal-studio[data-map-paused="true"] .trace .pulse,
+.psi-sim .proposal-studio[data-map-paused="true"] .reasoning-core i { animation-play-state: paused; }
 .psi-sim .ai-option { animation: psi-option-in .44s cubic-bezier(.2,.65,.25,1) var(--delay) backwards; }
 .psi-sim .ai-option.priority { --entry-opacity: .9; }
-@keyframes psi-trace-forward { 0% {stroke-dashoffset:.19;opacity:0} 20% {opacity:1} 80% {opacity:1} 100% {stroke-dashoffset:-.81;opacity:0} }
-@keyframes psi-orbit { from { rotate: -80deg; } to { rotate: 0deg; } }
+@keyframes psi-trace-forward { 0% {stroke-dashoffset:.19;opacity:0} 7%,31% {opacity:.95} 40%,100% {stroke-dashoffset:-.81;opacity:0} }
+@keyframes psi-orbit { from { rotate: 0deg; } to { rotate: 360deg; } }
 @keyframes psi-option-in { from { opacity: var(--entry-opacity, 0); transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
 @media (max-width: 760px) {

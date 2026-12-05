@@ -84,14 +84,39 @@
         <a href="/ko/solutions/supply-priority-case.html">공급계획 사례 보기</a>
       </div>
     </div>
-    <figure class="home-supply-result">
-      <figcaption>정규 8시간의 출하안별 주간 비교이익</figcaption>
+    <figure class="home-supply-result" id="supply-transfer">
+      <figcaption>같은 라인의 정규 8시간</figcaption>
       <p>A 출시 부족과 B 납기 지연에 각각 개당 2만 원을 적용합니다.</p>
-      <dl>
-        <div><dt>A 60개 · B 80개 출하</dt><dd>568만 원</dd></div>
-        <div><dt>A 80개 · B 40개 출하</dt><dd>576만 원</dd></div>
-      </dl>
-      <p class="home-supply-gain">B의 2시간을 A로 옮기면 <strong>8만 원 증가</strong></p>
+      <div class="supply-switch" role="group" aria-label="생산시간 배정 선택" hidden>
+        <button type="button" data-plan="base" aria-pressed="true" aria-controls="supply-outcomes">기존 배정</button>
+        <button type="button" data-plan="launch" aria-pressed="false" aria-controls="supply-outcomes">B의 2시간을 A로</button>
+      </div>
+      <div class="supply-timeline" hidden>
+        <div class="supply-hours" aria-hidden="true">
+          <span>A</span><span>A</span><span>A</span><span>A</span>
+          <span class="supply-change">교체</span>
+          <span class="supply-moving"><i>B</i><i>A</i></span>
+          <span class="supply-moving"><i>B</i><i>A</i></span>
+          <span class="supply-b">B</span>
+        </div>
+        <p>한 칸은 생산라인 1시간입니다.</p>
+      </div>
+      <div id="supply-outcomes">
+        <div class="supply-outcome" data-plan="base">
+          <p class="supply-allocation">A 4시간 · 교체 1시간 · B 3시간</p>
+          <dl><div><dt>A 출하</dt><dd>60<small>개</small></dd></div>
+            <div><dt>B 출하</dt><dd>80<small>개</small></dd></div>
+            <div><dt>주간 비교이익</dt><dd>568<small>만 원</small></dd></div></dl>
+          <p class="supply-effect">출시 제품 A는 주문 80개 중 <strong>20개 부족</strong></p>
+        </div>
+        <div class="supply-outcome" data-plan="launch">
+          <p class="supply-allocation">A 6시간 · 교체 1시간 · B 1시간</p>
+          <dl><div><dt>A 출하</dt><dd>80<small>개</small></dd></div>
+            <div><dt>B 출하</dt><dd>40<small>개</small></dd></div>
+            <div><dt>주간 비교이익</dt><dd>576<small>만 원</small></dd></div></dl>
+          <p class="supply-effect">A 출시 물량을 채우고 비교이익 <strong>8만 원 증가</strong></p>
+        </div>
+      </div>
     </figure>
   </div>
 </section>
@@ -211,5 +236,6 @@
 <script src="/assets/js/site.js"></script>
 <script src="/assets/js/analytics.js" defer></script>
 <script src="/assets/js/agent-design.js"></script>
+<script defer src="/assets/js/home-supply.js"></script>
 </body>
 </html>

@@ -23,7 +23,6 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/enterprise.css">
-<link rel="stylesheet" href="/assets/css/question-design.css">
 <link rel="stylesheet" href="/assets/css/insights.css">
 </head>
 <body class="ae-home">
@@ -120,40 +119,6 @@
     </figure>
   </div>
 </section>
-<section class="bg-alt" id="problem-framing">
-  <div class="container">
-    <div id="nb-question-design" aria-label="업무별 Agent 설계 방식" data-lang="ko">
-      <div class="nb-eyebrow">AGENT ENGINEERING</div>
-      <h2>업무를 이해하고,<br>작동하는 Agent로 구현합니다.</h2>
-      <p class="nb-intro">Agent 설계는 업무를 이해하는 데서 시작합니다. 어떤 판단이 필요하고, 어떤 기준과 예외가 있으며, 그 결과가 사업에 어떤 영향을 미치는지 먼저 살핍니다.</p>
-      <p class="nb-intro">넥스엔브릿지는 현업과 컨설팅에서 쌓은 경험을 설계와 구현에 반영합니다. 이를 바탕으로 코드로 정할 절차, 모델에 맡길 판단, 자율적인 탐색이 필요한 영역을 구분하고 실제 업무 사례로 검증합니다.</p>
-      <p class="nb-invitation">여섯 가지 설계 요소를 살펴보세요. 업무에 따라 여러 요소를 함께 적용합니다.</p>
-      <div class="nb-pickers" role="group" aria-label="Agent 설계 요소 선택">
-        <button class="nb-pick" type="button" disabled aria-pressed="true" aria-controls="nb-question-example" data-design="workflow"><span class="nb-pick-copy"><span class="nb-pick-name">반드시 지켜야 할 절차는?</span><span class="nb-pick-type">Workflow · Graph Engineering</span></span><span class="nb-check" aria-hidden="true">✓</span></button>
-        <button class="nb-pick" type="button" disabled aria-pressed="false" aria-controls="nb-question-example" data-design="planning"><span class="nb-pick-copy"><span class="nb-pick-name">조사 방향이 달라지는 업무는?</span><span class="nb-pick-type">Agent Loop · Planning &amp; Replanning</span></span><span class="nb-check" aria-hidden="true">✓</span></button>
-        <button class="nb-pick" type="button" disabled aria-pressed="false" aria-controls="nb-question-example" data-design="multi-agent"><span class="nb-pick-copy"><span class="nb-pick-name">여러 역할이 필요한 업무는?</span><span class="nb-pick-type">Multi-Agent · Orchestration</span></span><span class="nb-check" aria-hidden="true">✓</span></button>
-        <button class="nb-pick" type="button" disabled aria-pressed="false" aria-controls="nb-question-example" data-design="decision"><span class="nb-pick-copy"><span class="nb-pick-name">범위가 정해진 판단은?</span><span class="nb-pick-type">Classification · Decision Models</span></span><span class="nb-check" aria-hidden="true">✓</span></button>
-        <button class="nb-pick" type="button" disabled aria-pressed="false" aria-controls="nb-question-example" data-design="knowledge"><span class="nb-pick-copy"><span class="nb-pick-name">무엇을 근거로 판단할까?</span><span class="nb-pick-type">Knowledge Engineering · Context Engineering</span></span><span class="nb-check" aria-hidden="true">✓</span></button>
-        <button class="nb-pick" type="button" disabled aria-pressed="false" aria-controls="nb-question-example" data-design="harness"><span class="nb-pick-copy"><span class="nb-pick-name">어떻게 통제하고 개선할까?</span><span class="nb-pick-type">Harness · Evaluation · Operations</span></span><span class="nb-check" aria-hidden="true">✓</span></button>
-      </div>
-      <div class="nb-example" id="nb-question-example" aria-live="polite" aria-atomic="true">
-        <div class="nb-question">
-          <div class="nb-context"><span>Agent 설계 · 구현 · 검증</span><span data-field="category">Workflow · Graph Engineering</span></div>
-          <h3 data-field="question">반드시 지켜야 할 절차는?</h3>
-          <p class="nb-analysis" data-field="summary">필수 단계와 분기, 승인 조건을 실행 구조에 명시합니다. 각 단계에는 계산 코드, 모델 판단 또는 자체적으로 탐색하는 Agent를 배치합니다.</p>
-        </div>
-        <ul class="nb-basis" aria-label="설계 내용과 검증 항목">
-          <li class="nb-basis-card"><h4>실행 구조</h4><p>업무 단계, 상태, 조건부 분기와 반복</p></li>
-          <li class="nb-basis-card"><h4>판단 범위</h4><p>코드로 확정할 부분과 모델이 선택할 부분</p></li>
-          <li class="nb-basis-card"><h4>검증 항목</h4><p>필수 단계 누락, 잘못된 분기, 예외 처리</p></li>
-        </ul>
-      </div>
-      <div class="nb-bottom">
-        <div class="nb-links"><a href="/ko/services/solution.html">Agent 설계·구현 자세히 보기 →</a></div>
-      </div>
-    </div>
-  </div>
-</section>
 <section id="agentic-enterprise-services">
   <div class="container">
     <div class="section-label">Services</div>
@@ -235,7 +200,6 @@
 </footer>
 <script src="/assets/js/site.js"></script>
 <script src="/assets/js/analytics.js" defer></script>
-<script src="/assets/js/agent-design.js"></script>
 <script defer src="/assets/js/home-supply.js"></script>
 </body>
 </html>

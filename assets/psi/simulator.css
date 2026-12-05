@@ -165,6 +165,10 @@ html { scroll-behavior: auto; }
 .psi-sim .option-numbers > span { font-size: .83rem; }
 .psi-sim .option-numbers strong { font-size: 1.1rem; }
 .psi-sim .option-numbers small { white-space: nowrap; }
+.psi-sim .option-quantities { margin: .4rem 0 0; padding-top: .4rem; border-top: 1px solid var(--bg4); font-size: .83rem; }
+.psi-sim .option-quantities > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .65rem; }
+.psi-sim .option-quantities dt { min-width: 3em; color: var(--text2); }
+.psi-sim .option-quantities dd { margin: 0; color: var(--navy2); font-variant-numeric: tabular-nums; }
 .psi-sim .option-math { align-self: flex-start; padding: .4rem 0 .1rem; background: transparent; border: 0; color: var(--navy); font-size: .81rem; text-decoration: underline; text-underline-offset: 3px; }
 .psi-sim .proposal-studio .model-note { font-size: .73rem; color: var(--navylight); margin-top: .8rem; }
 .psi-sim .proposal-calculations { margin-top: 1.15rem; border-top: 1px solid var(--bg4); scroll-margin-top: 20px; }

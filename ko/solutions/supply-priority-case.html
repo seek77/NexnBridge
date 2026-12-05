@@ -78,10 +78,11 @@
           <p class="sr-only">A 생산 6시간, 교체 1시간, B 생산 1시간.</p>
           <p class="shipment">A 80개 · B 40개 출하 <strong>736만 원</strong></p>
         </div>
-        <div class="shift-result">
-          <p>A는 <strong>20개 더</strong>, B는 <strong>40개 덜</strong> 보냅니다.</p>
-          <p>주간 비교이익 <b>48만 원 증가</b></p>
-        </div>
+        <dl class="shift-result" aria-label="B의 두 시간을 A에 옮긴 결과">
+          <div><dt>주간 비교이익</dt><dd><strong>48만 원 증가</strong></dd></div>
+          <div><dt>두 제품의 총출하량</dt><dd>140개 → <b>120개</b></dd></div>
+          <div><dt>B 주문 중 미출하량</dt><dd>40개 → <b>80개</b></dd></div>
+        </dl>
         <p class="legend">병목 라인 1시간당 공헌이익은 A 80만 원, B 56만 원입니다.</p>
       </figure>
     </div>
@@ -107,10 +108,10 @@
 
     <section class="consequence" aria-labelledby="choice-heading">
       <p class="eyebrow">생산과 영업의 결정</p>
-      <h2 id="choice-heading">같은 두 시간을 써도<br>벌어들이는 금액이 다릅니다.</h2>
+      <h2 id="choice-heading">20개 덜 보내는데<br>왜 이익은 늘어날까요?</h2>
       <div class="why">
-        <p>이 사례에서 개당 공헌이익은 A 8만 원, B 2.8만 원입니다. 두 시간에 만드는 A 20개는 160만 원, B 40개는 112만 원의 공헌이익을 냅니다.</p>
-        <p>B의 두 시간을 A에 배정하면 출시 주문 80개를 모두 채우면서 <strong>주간 비교이익이 48만 원 늘어납니다.</strong> 그만큼 B는 40개 덜 보내므로 영업팀은 B 고객과 납기를 조율해야 합니다.</p>
+        <p>A는 시간당 10개를 만들고 개당 공헌이익은 8만 원입니다. B는 시간당 20개를 만들고 개당 공헌이익은 2.8만 원입니다. 두 시간을 옮기면 A 20개의 공헌이익 160만 원을 더 얻고, B 40개의 공헌이익 112만 원을 덜 얻습니다. <strong>차이는 48만 원입니다.</strong></p>
+        <p>A 고객은 출시 주문 80개를 모두 받습니다. B 고객이 주문한 120개 중 이번 주에 보내지 못하는 물량은 <strong>40개에서 80개로 늘어납니다.</strong> 주간 비교이익에는 납기 지연에 따른 손실을 포함하지 않았습니다. 영업팀은 B 고객과 남은 80개의 납기를 조율해야 합니다.</p>
       </div>
       <details class="evidence">
         <summary>재고와 원가로 두 금액 확인하기</summary>

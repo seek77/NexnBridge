@@ -43,8 +43,14 @@ function ProposalRun({ feasible, settings, onInspect }) {
         <div className="option-top"><span>{i === 0 ? '우선 제안' : '대안'}</span><small>{plan.hours}시간 가동</small></div>
         <h4>{plan.name}</h4>
         <p>{plan.description}</p>
-        <div className="option-numbers"><span>A <b>{plan.items[0].shipped}</b>개 · B <b>{plan.items[1].shipped}</b>개 출하</span>
-          <strong>{plan.profit.toLocaleString('ko-KR')}만 원 <small>주간 비교이익</small></strong></div>
+        <div className="option-numbers">
+          <span>총출하 <b>{plan.items.reduce((sum, item) => sum + item.shipped, 0)}개</b></span>
+          <strong>{plan.profit.toLocaleString('ko-KR')}만 원 <small>주간 비교이익</small></strong>
+        </div>
+        <dl className="option-quantities">
+          <div><dt>출하</dt><dd>A {plan.items[0].shipped}개 · B {plan.items[1].shipped}개</dd></div>
+          <div><dt>미출하</dt><dd>A {plan.items[0].shortage}개 · B {plan.items[1].shortage}개</dd></div>
+        </dl>
         <button className="option-math" onClick={() => onInspect(plan.id)} aria-label={plan.name + ' 계산 근거 보기'}>계산 근거 보기 <span aria-hidden="true">↗</span></button>
       </SpotlightCard>)}
     </div>

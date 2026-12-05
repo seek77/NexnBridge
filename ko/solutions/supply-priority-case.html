@@ -54,12 +54,12 @@
       <div>
         <p class="eyebrow">Enterprise Knowledge Engineering <span>/</span> 공급계획 가상 사례</p>
         <h1>물량이 부족하면<br>어느 주문부터 채울까요?</h1>
-        <p class="standfirst">다음 주 주문은 신제품 A 80개와 기존 제품 B 120개입니다. 지금 계획으로는 200개 중 140개만 보낼 수 있습니다. A는 최소 60개를 납품하기로 약속했습니다. 고객의 출시 일정에 맞춰 주문한 80개를 모두 보내려면 B의 납품을 줄여야 합니다.</p>
-        <a class="watch-proposals" href="/ko/solutions/supply-priority.html?view=compare&amp;capacity=regular#story"><span aria-hidden="true">▶</span> AI가 제안하는 공급안 보기</a>
+        <p class="standfirst">다음 주 주문은 신제품 A 80개와 기존 제품 B 120개입니다. A는 최소 60개를 보내기로 약속했습니다. 출시일까지 80개를 모두 보내려면 B의 생산시간 두 시간을 옮겨야 합니다. A의 출시 물량이 모자랄 때와 B의 납기가 늦어질 때, 어느 쪽 손실이 더 클까요?</p>
+        <a class="watch-proposals" href="/ko/solutions/supply-priority.html?view=compare&amp;capacity=regular&amp;scenario=launch-and-delay#story"><span aria-hidden="true">▶</span> 두 손실을 반영한 AI 공급안 보기</a>
       </div>
       <figure class="allocation">
         <figcaption>같은 8시간, 어디에 배정할까요? <button type="button" class="replay-shift" hidden aria-label="생산시간 이동 다시 보기">↻ 다시 보기</button></figcaption>
-        <p class="hour-key">한 칸은 생산라인 1시간입니다. 빗금은 품목 교체 시간입니다.</p>
+        <p class="hour-key">한 칸은 1시간, 빗금은 품목 교체입니다. A 출시 부족과 B 납기 지연은 각각 한 개당 2만 원으로 가정합니다.</p>
         <div class="plan">
           <p class="plan-title">A 60개만 보내기</p>
           <div class="hours" aria-hidden="true">
@@ -67,7 +67,7 @@
             <span class="change">교체</span><span class="make-b donor">B</span><span class="make-b donor">B</span><span class="make-b">B</span>
           </div>
           <p class="sr-only">A 생산 4시간, 교체 1시간, B 생산 3시간.</p>
-          <p class="shipment">A 60개 · B 80개 출하 <strong>688만 원</strong></p>
+          <p class="shipment">A 60개 · B 80개 출하 <strong>568만 원</strong></p>
         </div>
         <div class="plan launch">
           <p class="plan-title">A 80개 모두 보내기 <span class="shift-label">B의 2시간을 A로</span></p>
@@ -76,11 +76,12 @@
             <span class="make-a receiver">A</span><span class="make-a receiver">A</span><span class="change">교체</span><span class="make-b">B</span>
           </div>
           <p class="sr-only">A 생산 6시간, 교체 1시간, B 생산 1시간.</p>
-          <p class="shipment">A 80개 · B 40개 출하 <strong>736만 원</strong></p>
+          <p class="shipment">A 80개 · B 40개 출하 <strong>576만 원</strong></p>
         </div>
         <dl class="shift-result" aria-label="B의 두 시간을 A에 옮긴 결과">
-          <div><dt>출시 손실·지연 비용 차감 전 이익</dt><dd><strong>48만 원 증가</strong></dd></div>
+          <div><dt>두 손실 차감 후 주간 비교이익</dt><dd><strong>8만 원 증가</strong></dd></div>
           <div><dt>두 제품의 총출하량</dt><dd>140개 → <b>120개</b></dd></div>
+          <div><dt>A 출시 부족량</dt><dd>20개 → <b>0개</b></dd></div>
           <div><dt>B 주문 중 미출하량</dt><dd>40개 → <b>80개</b></dd></div>
         </dl>
         <p class="legend">병목 라인 1시간당 공헌이익은 A 80만 원, B 56만 원입니다.</p>
@@ -114,15 +115,15 @@
         <p>A 20개를 더 보내면 출시 물량을 모두 채우지만 B 40개가 더 늦어집니다. A 부족과 B 지연이 각각 한 개당 2만 원의 추가 비용을 만든다면, A에서 40만 원을 아끼고 B에서 80만 원을 더 씁니다. 출하 공헌이익 증가분 48만 원까지 합치면 <strong>A 80개를 보내는 편이 8만 원 유리합니다.</strong></p>
       </div>
       <details class="evidence">
-        <summary>재고와 원가로 두 금액 확인하기</summary>
+        <summary>568만 원과 576만 원의 계산 근거 보기</summary>
         <div>
           <p>데이터 파운데이션의 해당 주차 주문·기초 재고·라인 가동계획·단위변동원가가 계산의 입력입니다. 예시에서 A와 B의 기초 재고는 각각 20개, 개당 공헌이익(판매가에서 단위변동원가를 뺀 금액)은 각각 8만 원과 2.8만 원입니다.</p>
           <ul>
-            <li><strong>A 60개만 보내기</strong>　60개 × 8만 원 + 80개 × 2.8만 원 − 교체비 16만 원 = <b>688만 원</b></li>
-            <li><strong>A 80개 모두 보내기</strong>　80개 × 8만 원 + 40개 × 2.8만 원 − 교체비 16만 원 = <b>736만 원</b></li>
+            <li><strong>A 60개 · B 80개 출하</strong>　출하 공헌이익 704만 원에서 교체비 16만 원, A 20개 부족 손실 40만 원, B 40개 지연 비용 80만 원을 빼면 <b>568만 원</b>입니다.</li>
+            <li><strong>A 80개 · B 40개 출하</strong>　출하 공헌이익 752만 원에서 교체비 16만 원과 B 80개 지연 비용 160만 원을 빼면 <b>576만 원</b>입니다. A는 출시 목표를 모두 채웁니다.</li>
           </ul>
-          <p><strong>언제 결과가 뒤집힐까요?</strong> B는 같은 시간에 두 배를 생산하므로 A의 개당 공헌이익이 5.6만 원이면 두 안의 이익이 같습니다. A가 4만 원이라면 같은 두 시간을 옮겨도 A에서 80만 원을 얻고 B에서 112만 원이 줄어, 주간 비교이익이 32만 원 감소합니다.</p>
-          <p>위 금액은 정규 8시간을 쓰고 A 출시 부족 손실과 B 지연 비용을 모두 0원으로 둔 결과입니다. B 지연 비용을 개당 2만 원으로 고정하면 A 부족 손실이 개당 16,000원일 때 두 안의 주간 비교이익은 576만 원으로 같습니다.</p>
+          <p><strong>언제 결과가 뒤집힐까요?</strong> B 지연 비용을 개당 2만 원으로 고정하면 A 부족 손실이 개당 16,000원일 때 두 안 모두 576만 원입니다. A 부족 손실이 이보다 작으면 A 60개안, 크면 A 80개안이 유리합니다.</p>
+          <p>출시 손실과 지연 비용을 모두 0원으로 두면 A 60개안은 688만 원, A 80개안은 736만 원입니다. 이 조건에서 B는 같은 시간에 두 배를 생산하므로 A의 개당 공헌이익이 5.6만 원이면 두 안의 이익이 같고, 4만 원이면 A 60개안이 32만 원 유리합니다.</p>
         </div>
       </details>
       <a class="sim-link" href="/ko/solutions/supply-priority.html?view=compare&amp;capacity=regular&amp;scenario=launch-and-delay#story">A 출시 부족 손실과 B 납기 지연 비용 함께 비교하기 <span aria-hidden="true">→</span></a>

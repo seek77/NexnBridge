@@ -33,7 +33,7 @@ function ProposalRun({ feasible, settings, onInspect }) {
     <div className="proposal-stage">
       <div className="proposal-voice">
         <h3>가능한 공급안 {feasible.length}개를 제안합니다.</h3>
-        <p>A를 {required}개 이상 보내고 {available}시간 안에 생산할 수 있는 안을 B 지연 비용 차감 후 이익 순으로 정리했습니다.</p>
+        <p>A를 {required}개 이상 보내고 {available}시간 안에 생산할 수 있는 안을 비교했습니다. A 출시 부족 손실과 B 지연 비용을 차감한 뒤 이익이 큰 순서입니다.</p>
       </div>
       <EvidenceMap feasible={feasible} />
     </div>
@@ -51,6 +51,7 @@ function ProposalRun({ feasible, settings, onInspect }) {
         <dl className="option-quantities">
           <div><dt>출하</dt><dd>A {plan.items[0].shipped}개 · B {plan.items[1].shipped}개</dd></div>
           <div><dt>미출하</dt><dd>A {plan.items[0].shortage}개 · B {plan.items[1].shortage}개</dd></div>
+          <div><dt>A 출시 부족 손실</dt><dd>{plan.launchLoss.toLocaleString('ko-KR')}만 원</dd></div>
           <div><dt>B 지연 비용</dt><dd>{plan.delayCost.toLocaleString('ko-KR')}만 원</dd></div>
         </dl>
         <button className="option-math" onClick={() => onInspect(plan.id)} aria-label={plan.name + ' 계산 근거 보기'}>계산 근거 보기 <span aria-hidden="true">↗</span></button>

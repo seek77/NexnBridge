@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/enterprise.css">
 <link rel="stylesheet" href="/assets/css/insights.css">
+<link rel="stylesheet" href="/assets/css/home-hero.css">
 </head>
 <body class="ae-home">
 
@@ -59,16 +60,27 @@
 </nav>
 
 <main id="main-content">
-<section class="hero home-supply-intro">
-  <div class="hero-inner">
-    <div class="hero-label">Business-led. Knowledge-powered.</div>
-    <h1>We build AI that analyses your data<br> <em>using your business rules.</em></h1>
-    <p class="hero-sub">We work with your teams to define what their terms, measures and policies mean. An ontology and a knowledge graph connect those definitions, so AI can find the rules that apply to a question, analyse the relevant data and explain the options.</p>
-    <div class="hero-btns">
-      <a href="/en/solutions/supply-priority.html?view=compare&amp;capacity=regular&amp;scenario=launch-and-delay#story" class="btn btn-primary">Try the supply planning simulator →</a>
-      <a href="/en/services/knowledge.html" class="btn btn-ghost">Explore knowledge engineering</a>
+<section class="bs-hero" aria-labelledby="bs-title">
+  <div class="bs-stage">
+    <div class="bs-copy">
+      <h1 id="bs-title">We build AI that analyses your data <em>using your business rules.</em></h1>
+      <p class="bs-sub">We work with your teams to define what their terms, measures and policies mean. An ontology and a knowledge graph connect those definitions, so AI can find the rules that apply to a question, analyse the relevant data and explain the options.</p>
+      <div class="bs-actions">
+        <a href="/en/solutions/supply-priority.html?view=compare&amp;capacity=regular&amp;scenario=launch-and-delay#story" class="btn btn-primary">Try the supply planning simulator →</a>
+        <a href="/en/services/knowledge.html" class="btn btn-ghost">Explore knowledge engineering</a>
+      </div>
+      <div class="bs-pillars"><div><strong>Agent-based Business Apps</strong>AI in day-to-day work</div><div><strong>Enterprise Knowledge Foundation</strong>Shared business knowledge</div></div>
     </div>
-    <div class="ae-pillars"><div><span>AI in day-to-day work</span><strong>Agent-based Business Apps</strong></div><span aria-hidden="true">+</span><div><span>Shared business knowledge</span><strong>Enterprise Knowledge Foundation</strong></div></div>
+    <div class="bs-visual">
+      <svg class="bs-svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g class="bs-final"><path d="M6 6h20v88H6zM74 6h20v88H74z" fill="#0B1020"/><path d="M26 6 74 94V60L26 6z" fill="#1B3FD8"/></g></svg>
+      <div class="bs-meter"><strong>1</strong><span>definition(s) in use</span></div>
+      <div class="bs-caption" aria-live="off">
+        <p><b>Same stock, different number in every team</b><span>Sales, production and finance each use their own definition.</span></p>
+        <p><b>Terms, measures and policies, connected</b><span>An ontology and a knowledge graph link the rules between teams.</span></p>
+        <p class="on"><b>AI calculates from the same rules</b><span>Whatever the question, the answer rests on one definition.</span></p>
+      </div>
+    </div>
+    <div class="bs-scrollhint" aria-hidden="true"><i></i>Scroll</div>
   </div>
 </section>
 <section class="home-supply" id="supply-priority" aria-labelledby="home-supply-title">
@@ -228,5 +240,6 @@
 <script src="/assets/js/site.js"></script>
 <script src="/assets/js/analytics.js" defer></script>
 <script src="/assets/js/home-supply.js"></script>
+<script defer src="/assets/js/home-hero.js"></script>
 </body>
 </html>

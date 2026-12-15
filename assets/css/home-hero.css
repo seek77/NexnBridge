@@ -1,0 +1,46 @@
+/* Home hero — scroll-driven "many definitions → one standard" scene.
+   Progress (0..1) is written to --p by home-hero.js. Without JS or with reduced motion, the final state shows. */
+:root{--bs-ink:#0B1020;--bs-cobalt:#1B3FD8;--bs-sky:#9DBBFF;--bs-mist:#F1F3F9}
+.bs-hero{position:relative;height:300vh;background:#fff;--p:1}
+.bs-hero.is-live{--p:0}
+.bs-stage{position:sticky;top:0;height:100vh;min-height:620px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(1.5rem,4vw,4rem);padding:var(--nav-h) clamp(1.5rem,5vw,5rem) 2rem;max-width:1440px;margin:0 auto}
+.bs-copy{display:flex;flex-direction:column;gap:1.5rem}
+.bs-copy h1{font-family:var(--font-en),var(--font);font-weight:600;font-size:clamp(2.2rem,4.4vw,4.1rem);line-height:1.14;letter-spacing:-.04em;color:var(--bs-ink);word-break:keep-all;max-width:15ch}
+.bs-copy h1 em{font-style:normal;color:var(--bs-cobalt)}
+.bs-sub{font-size:1.06rem;line-height:1.75;color:#3A4152;max-width:34rem;word-break:keep-all}
+.bs-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.5rem}
+.bs-actions .btn-primary{background:var(--bs-cobalt);border-color:var(--bs-cobalt);color:#fff}
+.bs-actions .btn-ghost{color:var(--bs-ink);border-color:rgba(11,16,32,.28)}
+.bs-actions .btn-ghost:hover{background:var(--bs-mist)}
+.bs-visual{position:relative;display:flex;flex-direction:column;align-items:center;gap:1.25rem}
+.bs-svg{width:min(100%,560px);height:auto;aspect-ratio:1;overflow:hidden}
+.bs-svg rect{will-change:transform}
+.bs-caption{position:relative;width:min(100%,560px);min-height:4.2rem;font-size:1rem;line-height:1.6;color:var(--bs-ink);word-break:keep-all}
+.bs-caption p{position:absolute;inset:0;margin:0;opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease}
+.bs-caption p.on{opacity:1;transform:none}
+.bs-caption b{display:block;font-weight:600;letter-spacing:-.02em}
+.bs-caption span{color:#5B6170;font-size:.92rem}
+.bs-meter{display:flex;align-items:baseline;gap:.6rem;font-variant-numeric:tabular-nums;color:var(--bs-ink)}
+.bs-meter strong{font-family:var(--font-en);font-size:2.6rem;font-weight:600;letter-spacing:-.04em;line-height:1}
+.bs-meter span{font-size:.92rem;color:#5B6170}
+.bs-scrollhint{position:absolute;left:clamp(1.5rem,5vw,5rem);bottom:1.4rem;font-size:.82rem;color:#5B6170;display:flex;gap:.6rem;align-items:center;opacity:calc(1 - var(--p) * 6)}
+.bs-scrollhint i{display:block;width:1px;height:26px;background:var(--bs-ink);transform-origin:top;animation:bs-tick 1.8s ease-in-out infinite}
+@keyframes bs-tick{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.bs-pillars{display:flex;gap:1.5rem;flex-wrap:wrap;font-size:.88rem;color:#5B6170;margin-top:.25rem}
+.bs-pillars strong{display:block;color:var(--bs-ink);font-weight:600}
+@media(max-width:900px){
+  .bs-hero{height:240vh}
+  .bs-stage{grid-template-columns:1fr;align-content:center;gap:1rem;padding-top:calc(var(--nav-h) + .5rem)}
+  .bs-visual{order:-1}
+  .bs-svg{width:min(50vw,230px)}
+  .bs-sub{display:none}
+  .bs-caption{min-height:3.6rem;font-size:.94rem}
+  .bs-copy{gap:1rem}
+  .bs-pillars{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .bs-hero{height:auto}
+  .bs-stage{position:relative;height:auto;padding-block:calc(var(--nav-h) + 2rem) 3rem}
+  .bs-scrollhint{display:none}
+  .bs-caption p{transition:none}
+}

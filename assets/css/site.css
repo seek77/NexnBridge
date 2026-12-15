@@ -3,13 +3,12 @@
    Used by all pages (ko / en). Edit here, not in individual pages.
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap');
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 
 :root{
   /* Brand */
-  --navy:#0B1020;--navy2:#070B18;--navy3:#141B33;--navylight:#E8ECF8;
-  --accent:#1B3FD8;--accent2:#1B3FD8;--accent3:#9DBBFF;
+  --navy:#00338D;--navy2:#001F5B;--navy3:#0A2463;--navylight:#E8EDF5;
+  --accent:#00338D;--accent2:#0077C8;--accent3:#00A3E0;
   --gold:#C69214;--red:#C8102E;--green:#0B8A5A;
 
   /* Surface */
@@ -20,7 +19,7 @@
 
   /* Type */
   --font:'Pretendard','DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  --font-en:'Manrope','Pretendard',sans-serif;
+  --font-en:'DM Sans','Pretendard',sans-serif;
   --mono:'JetBrains Mono',monospace;
   --display:'Playfair Display',serif;
 
@@ -59,8 +58,6 @@ nav.site-nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 3rem;d
 nav.site-nav.is-scrolled{padding-block:.7rem}
 .logo{font-family:var(--font-en);font-weight:700;font-size:1.15rem;letter-spacing:-.02em;color:var(--navy);text-decoration:none;white-space:nowrap}
 .logo span{color:var(--accent2);font-weight:300}
-.logo{display:inline-flex;align-items:center;gap:.55rem}
-.logo::before{content:'';width:1.5rem;height:1.5rem;background:url('/assets/images/brand/mark.svg') center/contain no-repeat;flex:none}
 
 .nav-menu{display:flex;align-items:center;gap:2rem;list-style:none}
 .nav-menu a{color:var(--text2);text-decoration:none;font-size:.82rem;font-weight:500;letter-spacing:.03em;transition:color .2s;white-space:nowrap}

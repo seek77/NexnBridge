@@ -12,7 +12,7 @@ const OUT2 = process.argv[3] || '.'; fs.mkdirSync(OUT2, { recursive: true }); //
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-  await p.goto('file://' + require('path').resolve(require('path').dirname(process.argv[2]), SPEC.page)); await p.waitForTimeout(800);
+  await p.goto(/^https?:/.test(SPEC.page) ? SPEC.page : 'file://' + require('path').resolve(require('path').dirname(process.argv[2]), SPEC.page)); // 홈페이지는 루트 경로(/assets/...)라 http://localhost 로 띄워서 page에 URL을 넣는다 await p.waitForTimeout(800);
   if (SPEC.setup) await p.evaluate((c) => eval(c), SPEC.setup); await p.waitForTimeout(1800);
   let NUM = 0; const INDEX = []; // 번호는 모든 이미지에 걸쳐 1부터 연속 (소통용: "1 8 15번 적용")
   for (const s of S) {

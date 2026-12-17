@@ -229,6 +229,43 @@ u{text-decoration:none;font-family:var(--sans);font-weight:400;font-size:.4em;le
   .big .en{font-size:40px;white-space:normal}.big .ko{font-size:15px}.solution .big .en{font-size:44px}.cell em{font-size:44px}.cgrid,.igrid,.svc{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.blk.on .ln{animation:none}}
+
+/* ---------- dawn: light rises behind the case question ---------- */
+.dawn{height:230vh;position:relative;background:var(--bg)}
+.dstage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.dtx{position:relative;z-index:1;text-align:center;color:#E8F1F8}
+.dtx .eyebrow,.dtx .case-ser,.dtx h2{color:inherit}
+.dtx h2{margin:14px auto 0;font:500 44px/1.15 var(--sans);letter-spacing:-.03em;max-width:640px}
+/* ---------- odometer ---------- */
+.odw{display:inline-flex;align-items:flex-start;line-height:1;font-variant-numeric:tabular-nums lining-nums}
+.od{display:block;height:1em;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.ods{display:block;transition:transform 1s cubic-bezier(.2,.8,.15,1)}
+.ods span,.odc{display:block;height:1em;line-height:1em;text-align:center}
+.odw u{align-self:flex-end;margin-bottom:.12em}
+@media (prefers-reduced-motion:reduce){.ods{transition:none}}
+/* ---------- particle wave ---------- */
+.plat{position:relative;overflow:hidden;padding:230px 24px 250px}
+.wave{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.plat>*:not(.wave){position:relative;z-index:1}
+/* ---------- pixel field (people) ---------- */
+.imp{position:relative;overflow:hidden}
+.pf{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.imp>*:not(.pf){position:relative;z-index:1}
+.who div{cursor:pointer;transition:background .25s,border-color .25s,color .25s;outline:none}
+.who div:first-child{background:transparent;color:var(--mute);border-style:dashed;border-color:var(--line2)}
+.who div.on,.who div:focus-visible{background:var(--card);color:var(--ac3);border-style:solid;border-color:var(--ac)}
+.arts{display:grid;grid-template-columns:200px 1fr 1fr;gap:14px;margin-top:14px}
+.atl{font:400 13px/1.4 var(--sans);color:var(--mute);padding-top:14px}
+.atl b{display:block;font:400 24px/1.2 var(--sans);color:#E8F1F8;letter-spacing:-.02em;margin-top:4px;min-height:1.2em}
+.atl b::after{content:"";display:inline-block;width:2px;height:.9em;background:var(--ac);margin-left:3px;vertical-align:-.1em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.art-c{display:block;background:rgba(15,30,51,.85);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-height:96px;color:#E8F1F8;text-decoration:none;transition:opacity .3s,transform .3s,border-color .2s}
+.art-c:hover{border-color:var(--ac)}
+.art-c small{display:block;font:400 11px/1 var(--sans);color:var(--ac);margin-bottom:12px}
+.art-c span{font:400 16px/1.4 var(--sans);letter-spacing:-.01em}
+.art-c.swap{opacity:0;transform:translateY(8px)}
+.arts .tag{font:400 10px var(--sans);color:var(--mute);display:block;margin-top:6px}
+@media (max-width:1023px){.arts{grid-template-columns:1fr}.dtx h2{font-size:30px}}
 </style>
 </head>
 <body>
@@ -327,11 +364,17 @@ cost</div>
 </section>
 
 <!-- ===== CASE (light band) ===== -->
+<section class="dawn" id="dawn" data-s="case">
+  <div class="dstage" id="dstage">
+    <div class="dtx" id="dtx">
+      <div class="eyebrow">공급계획 · 가상 사례</div>
+      <div class="case-ser">Fewer units, more profit.</div>
+      <h2>20개 덜 보내는데<br>왜 이익은 늘어날까요?</h2>
+    </div>
+  </div>
+</section>
 <section class="case" id="case" data-s="case">
-  <div class="eyebrow">공급계획 · 가상 사례</div>
-  <div class="case-ser">Fewer units, more profit.</div>
-  <h2>20개 덜 보내는데<br>왜 이익은 늘어날까요?</h2>
-  <p class="sub">A는 시간당 10개를 만들고 개당 공헌이익은 8만 원입니다. B는 시간당 20개를 만들고 개당 공헌이익은 2.8만 원입니다.</p>
+  <p class="sub" style="margin-top:0">A는 시간당 10개를 만들고 개당 공헌이익은 8만 원입니다. B는 시간당 20개를 만들고 개당 공헌이익은 2.8만 원입니다.</p>
 
   <div class="cgrid">
     <div>
@@ -343,7 +386,7 @@ cost</div>
     </div>
     <div>
       <div style="text-align:right;padding-right:6px">
-        <div class="bignum" id="caseNum">576<u>만</u></div>
+        <div class="bignum" id="caseNum" data-count="576" data-suf="만">576<u>만</u></div>
         <div class="cap2">A 80개 · B 40개 출하 시 주간 비교이익</div>
       </div>
       <div class="ccard c3" style="margin-top:28px">
@@ -411,7 +454,8 @@ cost</div>
 
 <!-- ===== PLATFORM / HOW ===== -->
 <div id="platform" data-s="platform">
-  <section class="plat">
+  <section class="plat" id="plat">
+    <canvas class="wave" id="wave"></canvas>
     <div class="eyebrow" style="color:var(--ac3)">NEX &amp; BRIDGE · SHARED KNOWLEDGE</div>
     <h2>업무별 Agent,<br>기업의 공통 지식 기반</h2>
     <p>여러 업무가 연관된 요청은 Coordinator가 전문 Agent에 전달합니다. 각 Agent는 같은 지표와 규칙을 참조하고, 정해진 검증·승인 절차에 따라 결과를 업무에 반영합니다.</p>
@@ -433,9 +477,10 @@ cost</div>
 
 <!-- ===== PEOPLE / IMPACT ===== -->
 <section class="imp" id="people" data-s="people">
+  <canvas class="pf" id="pf"></canvas>
   <h2><span class="ser">People &amp; experience.</span>현업과 컨설팅,<br>시스템 구축 경험</h2>
   <div class="igrid">
-    <div class="who"><div>[이름]<br>[직함]</div><div>[이름]<br>[직함]</div><div>[이름]<br>[직함]</div></div>
+    <div class="who" id="who"><div tabindex="0" data-p="1">[이름 1]<br>[직함]</div><div tabindex="0" data-p="2">[이름 2]<br>[직함]</div><div tabindex="0" data-p="3">[이름 3]<br>[직함]</div></div>
     <div class="story">
       <h3>문제를 정의한 사람이 구현까지</h3>
       <p>핵심 구성원은 대기업 현업과 글로벌 컨설팅에서 전략·프로세스·데이터·시스템 전환을 담당했습니다. 컨설턴트가 설계·구현을 직접 수행하며 Data·AI·IT 엔지니어와 협업합니다.</p>
@@ -445,6 +490,11 @@ cost</div>
       <div><strong>3건</strong><span class="tag">가정</span><span>수행 프로젝트<br>공급망 · 수익성</span></div>
       <div><strong>○주</strong><span class="tag">가정</span><span>첫 과제 기간</span></div>
     </div>
+  </div>
+  <div class="arts">
+    <div class="atl">최근 글<b id="aname">전체</b><span class="tag">필자 배정은 가정</span></div>
+    <a class="art-c" id="art1" href="#"><small></small><span></span></a>
+    <a class="art-c" id="art2" href="#"><small></small><span></span></a>
   </div>
   <div class="cta"><a class="btn sm" href="#"><span>최근 글과 주요 연재</span><i>→</i></a></div>
 </section>
@@ -677,17 +727,118 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 }),{threshold:.35});
 io.observe($('#lgrid'));
 
-/* ---------- counters ---------- */
+/* ---------- odometer counters ---------- */
 const fmt = n => n.toLocaleString('ko-KR');
+const STRIP = '<span class="ods">' + '012345678901234567890123456789'.split('').map(d=>`<span>${d}</span>`).join('') + '</span>';
+function odoSet(el, str, unit, band){
+  const key = str.replace(/\d/g,'0') + '|' + (unit||'');
+  if (el.dataset.key !== key){
+    el.innerHTML = '<span class="odw">' + [...str].map(c => /\d/.test(c) ? `<span class="od">${STRIP}</span>` : `<span class="odc">${c}</span>`).join('') + (unit?`<u>${unit}</u>`:'') + '</span>';
+    el.dataset.key = key;
+  }
+  const ds = [...str].filter(c => /\d/.test(c)), strips = el.querySelectorAll('.ods');
+  strips.forEach((sp,i) => {
+    const b = band===0 ? 0 : (band || (sp.dataset.b==='2' ? 1 : 2));
+    sp.dataset.b = b;
+    if (band===0){ sp.style.transition = 'none'; }
+    else { sp.style.transition = ''; sp.style.transitionDelay = (reduce?0:(strips.length-1-i)*90)+'ms'; sp.style.transitionDuration = (reduce?0:(900 + (strips.length-1-i)*120))+'ms'; }
+    sp.style.transform = `translateY(${-(b*10 + +ds[i])}em)`;
+  });
+  if (band===0) void el.offsetWidth;
+}
+$$('[data-count]').forEach(el => {
+  const to = +el.dataset.count, pre = el.dataset.pre||'', suf = el.dataset.suf||'';
+  odoSet(el, pre + fmt(to).replace(/\d/g,'0'), suf, 0);
+});
 const cio = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting || e.target.dataset.done) return; e.target.dataset.done = 1;
-  const el = e.target, to = +el.dataset.count, pre = el.dataset.pre||'', suf = el.dataset.suf||'';
-  if (reduce){ el.innerHTML = pre+fmt(to)+(suf?`<u>${suf}</u>`:''); return; }
-  const t0 = performance.now(), d = 1100;
-  const step = t => { const k = clamp((t-t0)/d), v = Math.round(to*(1-Math.pow(1-k,3))); el.innerHTML = pre+fmt(v)+(suf?`<u>${suf}</u>`:''); if (k<1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
+  const el = e.target;
+  odoSet(el, (el.dataset.pre||'') + fmt(+el.dataset.count), el.dataset.suf||'', 2);
 }),{threshold:.6});
 $$('[data-count]').forEach(e => cio.observe(e));
+odoSet($('#lineNum'), '568', '만', 0);
+let planTwo = false;
+
+/* ---------- particle wave: scattered points gather into one set of lines ---------- */
+const wv = $('#wave'), wx = wv.getContext('2d'), plat = $('#plat');
+const W = {pts:[], w:0, h:0, d:1, on:false};
+function sizeWave(){
+  W.d = Math.min(devicePixelRatio||1, 2); W.w = wv.clientWidth; W.h = wv.clientHeight;
+  wv.width = Math.round(W.w*W.d); wv.height = Math.round(W.h*W.d);
+  W.pts = []; const L = 11, N = Math.max(60, Math.round(W.w/5));
+  for (let l=0; l<L; l++) for (let i=0; i<N; i++)
+    W.pts.push({l, u:i/(N-1), rx:Math.random(), ry:Math.random(), ph:Math.random()*6.28, c:Math.random()<.18});
+}
+function drawWave(now){
+  const {w,h,d} = W; if (!w) return;
+  const r = plat.getBoundingClientRect(), vh = innerHeight;
+  const q = reduce ? 1 : clamp((vh*0.95 - r.top)/(vh*0.85)), e = q*q*(3-2*q);
+  const t = reduce ? 0 : now/1000;
+  wx.setTransform(d,0,0,d,0,0); wx.clearRect(0,0,w,h);
+  for (const p of W.pts){
+    const env = Math.exp(-Math.pow((p.u-0.5)/0.2, 2));
+    const amp = h*0.2*(0.45 + 0.55*Math.sin(p.l*0.9+1.2));
+    const x0 = p.u*w;
+    const y0 = h*0.5 + env*amp*Math.sin(p.u*Math.PI*4.2 + t*0.35 + p.l*0.55);
+    const sx = p.rx*w + Math.sin(t*0.4 + p.ph)*14, sy = p.ry*h + Math.cos(t*0.3 + p.ph)*14;
+    const x = sx + (x0 - sx)*e, y = sy + (y0 - sy)*e;
+    const a = (0.25 + 0.55*env*e + 0.15*(1-e));
+    wx.fillStyle = p.c ? `rgba(231,244,255,${a})` : `rgba(92,200,255,${a})`;
+    wx.fillRect(x, y, 1.6, 1.6);
+  }
+}
+new IntersectionObserver(es => es.forEach(e => W.on = e.isIntersecting)).observe(plat);
+
+/* ---------- pixel field: stepped light that follows the chosen person ---------- */
+const pf = $('#pf'), px = pf.getContext('2d'), imp = $('#people'), who = $('#who');
+const P = {w:0, h:0, d:1, on:false, tx:.62, ty:.45, x:.62, y:.45};
+function sizePF(){ P.d = Math.min(devicePixelRatio||1, 2); P.w = pf.clientWidth; P.h = pf.clientHeight; pf.width = Math.round(P.w*P.d); pf.height = Math.round(P.h*P.d); }
+function drawPF(now){
+  const {w,h,d} = P; if (!w) return;
+  const t = reduce ? 0 : now/1000, cs = 26, lv = 7;
+  P.x += (P.tx - P.x)*0.04; P.y += (P.ty - P.y)*0.04;
+  const blobs = [
+    [P.x, P.y, 0.30, 1.0],
+    [0.5 + 0.32*Math.sin(t*0.11), 0.55 + 0.25*Math.cos(t*0.08), 0.26, 0.55],
+    [0.25 + 0.2*Math.cos(t*0.07+1), 0.35 + 0.2*Math.sin(t*0.09), 0.22, 0.45],
+  ];
+  px.setTransform(d,0,0,d,0,0); px.clearRect(0,0,w,h);
+  const asp = w/h;
+  for (let gy=0; gy*cs<h; gy++) for (let gx=0; gx*cs<w; gx++){
+    const u = (gx+.5)*cs/w, v = (gy+.5)*cs/h; let val = 0;
+    for (const [bx,by,br,bs] of blobs){ const dx=(u-bx)*asp, dy=v-by; val += bs*Math.exp(-(dx*dx+dy*dy)/(br*br)); }
+    const k = Math.floor(Math.min(val,1)*lv)/lv; if (k<=0) continue;
+    px.fillStyle = `rgba(92,200,255,${k*0.22})`; px.fillRect(gx*cs, gy*cs, cs, cs);
+  }
+}
+new IntersectionObserver(es => es.forEach(e => P.on = e.isIntersecting)).observe(imp);
+const ARTS = {
+  0:{name:'전체', a:[['공급망 · 수익성','마진이 높은 제품부터 만들면 이익도 늘어날까?','profit-per-constrained-hour'],['데이터 모델','AI가 판단에 쓸 수 있는 데이터 모델은 따로 있다','decision-ready-data-model']]},
+  1:{name:'[이름 1]', a:[['공급망 · 수익성','마진이 높은 제품부터 만들면 이익도 늘어날까?','profit-per-constrained-hour'],['시뮬레이션','공급망의 중요한 결정에는 보고서보다 시뮬레이션이 필요하다','supply-chain-decisions-are-simulations']]},
+  2:{name:'[이름 2]', a:[['온톨로지','AI가 업무를 이해하려면 데이터 외에 무엇이 필요할까?','ontology-and-business-context'],['데이터 모델','AI가 판단에 쓸 수 있는 데이터 모델은 따로 있다','decision-ready-data-model']]},
+  3:{name:'[이름 3]', a:[['AI 운영','진짜 병목은 모델이 아닐 수 있다','the-real-bottleneck-is-not-the-model'],['판단 설계','분석은 AI가 했지만, 원인을 찾은 건 누구일까?','who-did-the-business-reasoning']]},
+};
+const aname = $('#aname'), artEls = [$('#art1'), $('#art2')]; let curP = -1, typeT = 0;
+function showPerson(k){
+  if (k === curP) return; curP = k;
+  $$('#who div').forEach(d => d.classList.toggle('on', +d.dataset.p === k));
+  const slot = who.querySelector(`[data-p="${k}"]`), ir = imp.getBoundingClientRect();
+  if (slot){ const r = slot.getBoundingClientRect(); P.tx = (r.right + 60 - ir.left)/ir.width; P.ty = (r.top + r.height/2 - ir.top)/ir.height; }
+  else { P.tx = .62; P.ty = .45; }
+  const name = ARTS[k].name; clearInterval(typeT); let n = 0; aname.textContent = '';
+  typeT = setInterval(() => { aname.textContent = name.slice(0, ++n); if (n >= name.length) clearInterval(typeT); }, reduce ? 0 : 55);
+  artEls.forEach((el,i) => {
+    el.classList.add('swap');
+    setTimeout(() => { const [tag,title,slug] = ARTS[k].a[i]; el.querySelector('small').textContent = tag; el.querySelector('span').textContent = title; el.href = 'https://nexenbridge.com/ko/insights/'+slug+'.html'; el.classList.remove('swap'); }, reduce ? 0 : 220 + i*90);
+  });
+}
+$$('#who div').forEach(d => { const go = () => showPerson(+d.dataset.p); d.addEventListener('mouseenter', go); d.addEventListener('focus', go); d.addEventListener('click', go); });
+who.addEventListener('mouseleave', () => { if (!who.contains(document.activeElement)) showPerson(0); });
+showPerson(0);
+
+sizeWave(); sizePF();
+addEventListener('resize', () => { sizeWave(); sizePF(); });
+(function fxLoop(now){ if (!document.hidden){ if (W.on) drawWave(now); if (P.on) drawPF(now); } requestAnimationFrame(fxLoop); })(performance.now());
 
 /* ---------- pixel blobs ---------- */
 const tones = {blue:['#1d4e86','#2d6db3','#5CC8FF','#123a66','#0f2a4a'], red:['#5a1424','#a3122a','#e0283e','#2a1220','#ffffff'], teal:['#0f4652','#1b6f7d','#2aa4b0','#0d2f3a','#123c48']};
@@ -711,6 +862,7 @@ const rvs = $$('.reveal .rv');
 const stmts = $$('.stmt');
 const lineCard = $('#lineCard'), barA = $('#barA'), barB = $('#barB'), lineNum = $('#lineNum'), planLbl = $('#planLbl'), shipLbl = $('#shipLbl');
 const typer = $('#typer');
+const dawnEl = $('#dawn'), dstage = $('#dstage'), dtx = $('#dtx');
 
 function frame(){
   const vh = innerHeight;
@@ -734,6 +886,14 @@ function frame(){
   reveal.style.clipPath = (a2>=0.97||reduce&&p>0.2) ? 'none' : `circle(${holeR}px at ${cx}px ${cy}px)`;
   rvs.forEach((e,i) => { const k = clamp(a3*1.4 - i*.3); e.style.opacity = k; e.style.transform = `translateY(${(1-k)*16}px)`; });
 
+  /* dawn: light rises from below, text flips from light to dark */
+  { const dr = dawnEl.getBoundingClientRect(); const q = clamp(-dr.top/(dawnEl.offsetHeight - vh));
+    const W2 = innerWidth, e = q*q*(3-2*q);
+    const rx = lerp(W2*0.45, W2*2.6, e), ry = lerp(vh*0.32, vh*2.8, e), cy = lerp(118, 70, e);
+    dstage.style.background = `radial-gradient(${rx}px ${ry}px at 50% ${cy}%, #E7F4FF 0%, #E7F4FF 42%, #CDE8FF 52%, #5CC8FF 64%, #1E5FC8 78%, rgba(14,40,96,.6) 88%, rgba(7,18,31,0) 100%), var(--bg)`;
+    const k = clamp((e-0.38)/0.22), c0=[232,241,248], c1=[10,26,46];
+    dtx.style.color = `rgb(${c0.map((v,i)=>Math.round(lerp(v,c1[i],k))).join(',')})`;
+  }
   /* statements */
   stmts.forEach(s => {
     const r = s.getBoundingClientRect(); const q = clamp(-r.top/(s.offsetHeight - vh));
@@ -748,7 +908,7 @@ function frame(){
   const ah = lerp(4,6,lq), bh = lerp(3,1,lq);
   barA.style.flex = ah; barB.style.flex = bh;
   barA.textContent = 'A '+ah.toFixed(1).replace('.0','')+'h'; barB.textContent = bh>0.6 ? 'B '+bh.toFixed(1).replace('.0','')+'h' : '';
-  lineNum.innerHTML = Math.round(lerp(568,576,lq))+'<u>만</u>';
+  if ((lq>0.5) !== planTwo){ planTwo = lq>0.5; odoSet(lineNum, planTwo?'576':'568', '만'); }
   shipLbl.textContent = `A ${Math.round(lerp(60,80,lq))} · B ${Math.round(lerp(80,40,lq))}`;
   planLbl.textContent = lq>0.5 ? '안 2 · A 80개 모두 보내기' : '안 1 · A 60개만 보내기';
 

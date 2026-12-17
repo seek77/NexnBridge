@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nex & Bridge — 프로토타입</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap">
 <style>
@@ -12,7 +14,7 @@
   --bg:#07121F; --bg2:#050E19; --card:#0F1E33; --card2:#13243B; --line:#22344D; --line2:#2C4262;
   --ac:#5CC8FF; --ac2:#9BD4FF; --ac3:#CDE8FF; --ac4:#E7F4FF; --mute:#6B8099; --mute2:#4A5F78;
   --ink:#0A1A2E; --paper:#EAF3FF; --red:#FF3B4E;
-  --sans:'Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif;
+  --sans:'Pretendard Variable','Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif;
   --serif:'Newsreader','Times New Roman',serif;
   --mono:'IBM Plex Mono',ui-monospace,monospace;
   --log:334px;
@@ -70,16 +72,22 @@ a{color:inherit;text-decoration:none}
 .hero h1{margin:0;font:300 52px/1.12 var(--sans);letter-spacing:-.035em;color:#E8F1F8;max-width:820px}
 .hero .side{width:330px;font:400 15px/1.45 var(--sans);color:var(--ac3);letter-spacing:-.01em}
 .hero .side p{margin:6px 0 22px}
-.art{position:absolute;left:0;right:0;top:250px;bottom:0;z-index:1;overflow:hidden}
-.art::after{content:"";position:absolute;inset:0;opacity:var(--vig,1);background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);pointer-events:none;z-index:4}
-.art::before{content:"";position:absolute;inset:0;opacity:var(--vig,1);background:radial-gradient(ellipse at 50% 60%,transparent 30%,var(--bg) 85%);z-index:3;pointer-events:none}
-.hlight{position:absolute;inset:0;z-index:0}
+.art{position:absolute;inset:0;z-index:1;overflow:hidden;clip-path:inset(250px 0 0 0)}
+.art::after{content:"";position:absolute;inset:0;will-change:opacity;opacity:var(--vig,1);background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);pointer-events:none;z-index:4}
+.art::before{content:"";position:absolute;inset:0;will-change:opacity;opacity:var(--vig,1);background:radial-gradient(ellipse at 50% 60%,transparent 30%,var(--bg) 85%);z-index:3;pointer-events:none}
+.hlight{position:absolute;inset:0;z-index:0;overflow:hidden}
+.sun{position:absolute;left:50%;top:0;width:1000px;height:1000px;margin:-500px 0 0 -500px;border-radius:50%;background:radial-gradient(closest-side,#EAF3FF 0%,#EAF3FF 42%,#CDE8FF 52%,#5CC8FF 64%,#1E5FC8 78%,rgba(14,40,96,.6) 88%,rgba(7,18,31,0) 100%);will-change:transform;transform:translateY(-9999px)}
 .tunnel{position:absolute;inset:0;z-index:1}
 .tunnel canvas{display:block;width:100%;height:100%}
 .reveal{position:absolute;inset:0;z-index:5;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:transparent}
 .reveal h2{margin:0;font:300 46px/1.12 var(--sans);letter-spacing:-.035em;max-width:820px;color:var(--ink)}
 .reveal p{margin:18px auto 0;font:400 15px/1.5 var(--sans);color:#3B5372;max-width:460px}
 .reveal .rv{opacity:0;transform:translateY(16px)}
+.reveal .eyebrow{margin-bottom:18px}
+.reveal h2{font-weight:500}
+.rnum{margin-top:26px;display:flex;flex-direction:column;align-items:center}
+.rlbl{font:400 12px var(--mono);color:#3F86B8;letter-spacing:.04em;margin-bottom:4px}
+.reveal .bignum{font-size:128px}
 .scrollhint{position:absolute;left:24px;bottom:84px;font:400 11px var(--mono);color:var(--mute);z-index:3}
 
 /* ---------- issue statements ---------- */
@@ -141,7 +149,11 @@ u{text-decoration:none;font-family:var(--sans);font-weight:400;font-size:.4em;le
 .c3 .row span{font:400 12px var(--mono);color:var(--mute)}
 .c4{background:var(--ink);color:var(--ac3);padding:18px;display:grid;grid-template-columns:1fr 150px;gap:18px;align-items:end}
 .bars{display:flex;height:54px;border-radius:4px;overflow:hidden;margin:16px 0 10px}
-.bars div{display:flex;align-items:center;justify-content:center;font:400 11px var(--mono);transition:none;white-space:nowrap;overflow:hidden}
+.ptg{float:right;display:inline-flex;gap:6px}
+.ptg button{font:400 11px var(--mono);padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ac3);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.ptg button:hover{border-color:var(--ac)}
+.ptg button.on{background:var(--ac);border-color:var(--ac);color:var(--ink)}
+.bars div{display:flex;align-items:center;justify-content:center;font:400 11px var(--mono);transition:flex .8s cubic-bezier(.2,.8,.15,1);white-space:nowrap;overflow:hidden}
 .bars .a{background:var(--ac);color:var(--ink)}
 .bars .x{background:repeating-linear-gradient(45deg,#1b3150 0 4px,#2e4c73 4px 6px)}
 .bars .b{background:#2D5C88;color:var(--ac4)}
@@ -231,10 +243,12 @@ u{text-decoration:none;font-family:var(--sans);font-weight:400;font-size:.4em;le
 }
 @media (prefers-reduced-motion:reduce){.blk.on .ln{animation:none}}
 
+@media (min-width:1024px){.hero-copy{gap:40px}.hero h1{flex:none;white-space:nowrap;font-size:min(48px,3.4vw)}.hero .side{flex:none;width:300px}}
+@media (max-width:1023px){.reveal{padding:0 20px}.reveal h2{font-size:28px}.reveal .bignum{font-size:84px}.reveal p{font-size:14px}.ptg{float:none;display:flex;margin-top:10px}}
 /* ---------- dawn: light rises behind the case question ---------- */
 .dawn{height:230vh;position:relative;background:var(--bg)}
 .dstage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.dtx{position:relative;z-index:1;text-align:center;color:#E8F1F8}
+.dtx{position:relative;z-index:1;will-change:color;text-align:center;color:#E8F1F8}
 .dtx .eyebrow,.dtx .case-ser,.dtx h2{color:inherit}
 .dtx h2{margin:14px auto 0;font:500 44px/1.15 var(--sans);letter-spacing:-.03em;max-width:640px}
 /* ---------- odometer ---------- */
@@ -297,11 +311,13 @@ u{text-decoration:none;font-family:var(--sans);font-weight:400;font-size:.4em;le
         <a class="btn" href="#case"><i>+</i><span>사례 보기</span></a>
       </div>
     </div>
-    <div class="art" id="art"><div class="hlight" id="hlight"></div><div class="tunnel" id="tunnel"></div></div>
+    <div class="art" id="art"><div class="hlight" id="hlight"><div class="sun" id="sun1"></div></div><div class="tunnel" id="tunnel"></div></div>
     <div class="scrollhint" id="hint">◎ 스크롤하여 들어가기</div>
     <div class="reveal" id="reveal">
-      <h2 class="rv">기업의 업무와 데이터를<br>AI가 실제 업무에 활용할 수 있는<br>지식으로 만듭니다</h2>
-      <p class="rv">현업의 프로세스와 판단 기준, 데이터의 의미와 관계를 구조화합니다. 이를 기반으로 AI Agent와 업무 Application을 구축합니다.</p>
+      <div class="rv eyebrow">공급계획 · 가상 사례</div>
+      <h2 class="rv">같은 생산라인 8시간,<br>판단 기준만 바꿨더니</h2>
+      <div class="rv rnum"><span class="rlbl">주간 비교이익</span><span class="bignum" id="heroNum">568<u>만</u></span></div>
+      <p class="rv">시간당 공헌이익을 기준으로 배정하면 20개를 덜 보내고도 주간 이익이 8만 원 늘어납니다.</p>
     </div>
   </div>
 </section>
@@ -367,6 +383,7 @@ cost</div>
 <!-- ===== CASE (light band) ===== -->
 <section class="dawn" id="dawn" data-s="case">
   <div class="dstage" id="dstage">
+    <div class="sun" id="sun2"></div>
     <div class="dtx" id="dtx">
       <div class="eyebrow">공급계획 · 가상 사례</div>
       <div class="case-ser">Fewer units, more profit.</div>
@@ -400,7 +417,7 @@ cost</div>
 
   <div class="ccard c4" style="margin-top:22px" id="lineCard">
     <div>
-      <div class="lbl">생산라인 L1 · 8시간 배정 <span class="plan" id="planLbl">안 1 · A 60개만 보내기</span></div>
+      <div class="lbl">생산라인 L1 · 8시간 배정 <span class="plan" id="planLbl">안 1 · A 60개만 보내기</span><span class="ptg" id="ptg"><button type="button" data-p="1" class="on">안 1</button><button type="button" data-p="2">안 2</button></span></div>
       <div class="bars"><div class="a" id="barA">A 4h</div><div class="x" style="flex:1"></div><div class="b" id="barB">B 3h</div></div>
       <div class="hours"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
     </div>
@@ -558,63 +575,84 @@ const layers = [
 const TCOL = {j:'#FFFFFF', o:'#5CC8FF', s:'#9BD4FF', d:'#6B8099'};
 const TDRK = {j:'#0A1A2E', o:'#1E5FC8', s:'#3F86B8', d:'#7F93AA'};
 const hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
-const tunEl = $('#tunnel'), tcv = document.createElement('canvas'), tcx = tcv.getContext('2d');
+const tunEl = $('#tunnel'), tcv = document.createElement('canvas'), tcx = tcv.getContext('2d',{desynchronized:true});
 tunEl.appendChild(tcv);
-const T = {light:0, dive:0, rot:0, w:0, h:0, dpr:1, rings:[], live:true};
-const RQ = 0.87, RFS = 0.085;   // each ring is 87% of the one outside it; text size follows radius
+const T = {light:0, dive:0, rot:0, oy:0, w:0, h:0, dpr:1, rings:[], live:true};
+const TDPR = Math.min(devicePixelRatio||1, 1.5);
+const RQ = 0.87, RFS = 0.085, AS = 96, SPR = 220;   // ring ratio, text size/radius, atlas glyph size, sprite radius (device px)
+function mkCanvas(w,h){ const c = document.createElement('canvas'); c.width = Math.max(1,Math.ceil(w)); c.height = Math.max(1,Math.ceil(h)); return c; }
 function buildRings(){
-  // outermost first: data -> semantic -> ontology -> judgment, then repeats inward forever
   T.rings = layers.slice().reverse().map((L,i) => {
-    const fam = L.cls==='j' ? 'Pretendard, sans-serif' : '"IBM Plex Mono", monospace';
+    const fam = L.cls==='j' ? '"Pretendard Variable", Pretendard, sans-serif' : '"IBM Plex Mono", monospace';
     const wt = L.cls==='j' ? 600 : 500;
     tcx.font = `${wt} 100px ${fam}`;
     const unit = L.words.join('  ·  ') + '  ·  ', chars = [...unit];
-    // widths at radius 1 (font size RFS)
     const ws = chars.map(c => tcx.measureText(c).width*RFS/100 + 0.06*RFS);
     const unitW = ws.reduce((x,y)=>x+y,0), circ = 2*Math.PI;
     const n = Math.max(1, Math.round(circ/unitW)), k = circ/(n*unitW);
     const glyphs = []; let acc = 0;
     for (let u=0; u<n; u++) chars.forEach((c,j) => { const w = ws[j]*k; if (c.trim()) glyphs.push({c, a:acc + w/2 - Math.PI}); acc += w; });
-    return {fam, wt, col:TCOL[L.cls], rgb:hex(TCOL[L.cls]), drk:hex(TDRK[L.cls]), glyphs, spd:2*Math.PI/(80+i*7)};
+    const g = {fam, wt, glyphs, spd:2*Math.PI/(80+i*7), cols:[TCOL[L.cls], TDRK[L.cls]]};
+    // glyph atlas, one per colour: each distinct character drawn once at AS px
+    const uniq = [...new Set(glyphs.map(q => q.c))], font = `${wt} ${AS}px ${fam}`;
+    tcx.font = font; const cells = {}; let x = 0;
+    uniq.forEach(c => { const w = Math.ceil(tcx.measureText(c).width) + 4; cells[c] = {x, w}; x += w; });
+    g.cells = cells; g.atlas = g.cols.map(col => { const cv = mkCanvas(x, AS*1.4), c2 = cv.getContext('2d');
+      c2.font = font; c2.fillStyle = col; c2.textBaseline = 'alphabetic'; c2.textAlign = 'center';
+      uniq.forEach(c => c2.fillText(c, cells[c].x + cells[c].w/2, AS*1.05)); return cv; });
+    // whole-ring sprite, one per colour, for rings too small to need sharp letters
+    const F = SPR*RFS, half = SPR + F*1.6, sz = half*2;
+    g.sprite = g.cols.map(col => { const cv = mkCanvas(sz, sz), c2 = cv.getContext('2d');
+      c2.font = `${wt} ${F}px ${fam}`; c2.fillStyle = col; c2.textBaseline = 'alphabetic'; c2.textAlign = 'center';
+      for (const q of glyphs){ const ca = Math.cos(q.a), sa = Math.sin(q.a);
+        c2.setTransform(-sa, ca, -ca, -sa, half + SPR*ca, half + SPR*sa); c2.fillText(q.c, 0, 0); }
+      c2.setTransform(1,0,0,1,0,0); c2.strokeStyle = 'rgba(155,212,255,.10)'; c2.lineWidth = 1;
+      c2.setLineDash([Math.max(1,F*0.08), F*0.55]); c2.beginPath(); c2.arc(half, half, SPR+F*0.95, 0, Math.PI*2); c2.stroke();
+      return cv; });
+    g.half = half;
+    return g;
   });
 }
 function sizeTunnel(){
-  T.dpr = Math.min(devicePixelRatio||1, 2);
-  T.w = tunEl.clientWidth; T.h = tunEl.clientHeight;
+  T.dpr = TDPR; T.w = tunEl.clientWidth; T.h = tunEl.clientHeight;
   tcv.width = Math.round(T.w*T.dpr); tcv.height = Math.round(T.h*T.dpr);
+}
+function drawRing(ctx, g, ci, R, F, off, cx, cy, W, H){
+  // R, F, cx, cy in device px
+  if (R*1.0 <= SPR*1.15){                       // small: rotate and scale the ready-made ring
+    const k = R/SPR, c = Math.cos(off)*k, s2 = Math.sin(off)*k;
+    ctx.setTransform(c, s2, -s2, c, cx, cy); ctx.drawImage(g.sprite[ci], -g.half, -g.half);
+    return;
+  }
+  const m = F*1.5, k = F/(AS*1.0) /* scale from atlas */, at = g.atlas[ci], hh = AS*1.4;
+  for (const q of g.glyphs){
+    const a = q.a + off, ca = Math.cos(a), sa = Math.sin(a);
+    const x = cx + R*ca, y = cy + R*sa;
+    if (x < -m || x > W+m || y < -m || y > H+m) continue;
+    const cell = g.cells[q.c];
+    ctx.setTransform(-sa*k, ca*k, -ca*k, -sa*k, x, y);
+    ctx.drawImage(at, cell.x, 0, cell.w, hh, -cell.w/2, -AS*1.05, cell.w, hh);
+  }
 }
 function drawTunnel(now){
   const {w,h,dpr} = T; if (!w) return;
-  const ctx = tcx, cx = w/2, cy = h/2, half = Math.hypot(w,h)/2;
-  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  const ctx = tcx, W = w*dpr, H = h*dpr, cx = W/2, cy = H/2 + T.oy*dpr, half = Math.hypot(W,H)/2 + Math.abs(T.oy*dpr);
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
   const t = reduce ? 0 : now/1000;
-  // endless zoom: slow drift inward plus the scroll dive, counted in rings
   const ph = (reduce ? 0 : t*0.22) + T.dive;
-  const base = Math.max(w,h)*0.62, lq = Math.log(RQ), NL = T.rings.length;
-  const nOut = Math.floor(Math.log(half*1.15/base)/lq + ph), nIn = Math.ceil(Math.log(3/base)/lq + ph);
-  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+  const base = Math.max(W,H)*0.62, lq = Math.log(RQ), NL = T.rings.length;
+  const nOut = Math.floor(Math.log(half*1.15/base)/lq + ph), nIn = Math.ceil(Math.log(2.2*dpr/RFS/base)/lq + ph);
+  const mk = clamp((T.light-0.38)/0.14);
   for (let n = nOut; n <= nIn; n++){
     const R = base*Math.pow(RQ, n - ph), F = R*RFS;
-    if (F < 1.6 || R - F*1.5 > half) continue;
+    if (F < 2.2*dpr || R - F*1.5 > half) continue;
     const g = T.rings[((n % NL) + NL) % NL];
-    const fadeIn = clamp((F-1.6)/5), alpha = fadeIn;
-    ctx.globalAlpha = alpha;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.strokeStyle = 'rgba(155,212,255,.10)'; ctx.lineWidth = 1;
-    ctx.setLineDash([Math.max(1,F*0.08), F*0.55]); ctx.beginPath(); ctx.arc(cx,cy,R+F*0.95,0,Math.PI*2); ctx.stroke();
-    const mk = clamp((T.light-0.25)/0.45);
-    ctx.fillStyle = mk ? `rgb(${g.rgb.map((v,i)=>Math.round(v+(g.drk[i]-v)*mk)).join(',')})` : g.col;
-    ctx.font = `${g.wt} ${F}px ${g.fam}`;
-    const off = T.rot + t*g.spd*(n%2 ? -1 : 1), m = F*1.5;
-    for (const q of g.glyphs){
-      const a = q.a + off, ca = Math.cos(a), sa = Math.sin(a);
-      const x = cx + R*ca, y = cy + R*sa;
-      if (x < -m || x > w+m || y < -m || y > h+m) continue;
-      ctx.setTransform(-dpr*sa, dpr*ca, -dpr*ca, -dpr*sa, x*dpr, y*dpr);
-      ctx.fillText(q.c, 0, 0);
-    }
+    const fade = clamp((F/dpr - 2.2)/5);
+    const off = T.rot + t*g.spd*(n%2 ? -1 : 1);
+    if (mk < 1){ ctx.globalAlpha = fade*(1-mk); drawRing(ctx, g, 0, R, F, off, cx, cy, W, H); }
+    if (mk > 0){ ctx.globalAlpha = fade*mk; drawRing(ctx, g, 1, R, F, off, cx, cy, W, H); }
   }
-  ctx.globalAlpha = 1; ctx.setLineDash([]);
+  ctx.globalAlpha = 1; ctx.setTransform(1,0,0,1,0,0);
 }
 buildRings(); sizeTunnel();
 document.fonts.ready.then(() => { buildRings(); });
@@ -722,7 +760,7 @@ const secs = $$('[data-s]').filter(e => e.tagName !== 'A');
 let cur = '';
 function activeSection(){
   let k = 'index';
-  secs.forEach(s => { const r = s.getBoundingClientRect(); if (r.top < innerHeight*0.5) k = s.dataset.s; });
+  const y = scrollY + innerHeight*0.5; (G.secs||[]).forEach(o => { if (o.top < y) k = o.el.dataset.s; });
   if (k !== cur){
     cur = k; const order = Object.keys(LOG), idx = order.indexOf(k);
     $$('#tabs a').forEach(a => { const i = order.indexOf(a.dataset.s); a.classList.toggle('on', a.dataset.s===k); a.classList.toggle('seen', i<idx); });
@@ -875,67 +913,86 @@ const lineCard = $('#lineCard'), barA = $('#barA'), barB = $('#barB'), lineNum =
 const typer = $('#typer');
 const dawnEl = $('#dawn'), dstage = $('#dstage'), dtx = $('#dtx');
 
+/* geometry is measured once (and on resize), never inside the scroll frame */
+const G = {};
+const docTop = el => el.getBoundingClientRect().top + scrollY;
+function measure(){
+  G.vh = innerHeight; G.sw = art.parentElement.clientWidth;
+  G.heroTop = docTop(hero); G.heroH = hero.offsetHeight;
+  G.dawnTop = docTop(dawnEl); G.dawnH = dawnEl.offsetHeight;
+  G.stmts = stmts.map(st => ({el:st, top:docTop(st), h:st.offsetHeight, glow:st.querySelector('.glow'), big:st.querySelector('.big'), pin:st.querySelector('.pin')}));
+  const lg = $('#lgrid'); G.lgTop = docTop(lg); G.lgH = lg.offsetHeight;
+  G.secs = secs.map(el => ({el, top:docTop(el)}));
+}
+const sun1 = $('#sun1'), sun2 = $('#sun2'), heroNum = $('#heroNum');
+odoSet(heroNum, '568', '만', 0); let heroRolled = false;
+const ease = x => x*x*(3-2*x);
+const last = {};
+const put = (k, v, fn) => { if (last[k] !== v){ last[k] = v; fn(v); } };   // write only when the value changes
+function sunAt(el, W, H, e, k){
+  const rx = lerp(W*0.45, W*2.6, e), ry = lerp(H*0.3, H*2.8, e), cy = lerp(1.2, 0.7, e)*H;
+  put(k, e <= 0 ? 'none' : `translate3d(0,${cy.toFixed(1)}px,0) scale(${(rx/500).toFixed(4)},${(ry/500).toFixed(4)})`, v => el.style.transform = v === 'none' ? 'translateY(-9999px)' : v);
+}
 function frame(){
-  const vh = innerHeight;
+  const vh = G.vh, y = scrollY;
   /* hero dive */
-  const hr = hero.getBoundingClientRect();
-  const p = clamp(-hr.top / (hero.offsetHeight - vh));
-  const stage = art.parentElement.getBoundingClientRect();
-  const a1 = clamp(p/0.18);                 // art expands to full stage
-  const a2 = clamp((p-0.12)/0.56);          // dive
-  const a3 = clamp((p-0.66)/0.16);          // statement in
-  art.style.top = lerp(250,0,a1)+'px';
-  heroCopy.style.opacity = 1-a1*1.3; heroCopy.style.transform = `translateY(${-a1*40}px)`;
-  hint.style.opacity = 1-a1*2;
-  const ease = x => x*x*(3-2*x);
-  T.dive = reduce ? 0 : ease(a2)*14; T.rot = a2*40*Math.PI/180; T.live = p < 1 && hr.bottom > 0;
-  tunnel.style.opacity = 1 - clamp((a2-0.85)/0.15);
-  /* light rises from the centre of the tunnel, like the case section */
-  const ar = art.getBoundingClientRect();
-  const cxp = ((ar.left + ar.width/2 - stage.left)/stage.width*100).toFixed(2), cyp = ((ar.top + ar.height/2 - stage.top)/stage.height*100).toFixed(2);
-  const le = ease(clamp((a2-0.12)/0.8)), Wd = stage.width, Hd = stage.height;
-  T.light = le; art.style.setProperty('--vig', (1-le).toFixed(3));
-  const lrx = lerp(Wd*0.45, Wd*2.6, le), lry = lerp(Hd*0.3, Hd*2.8, le), lcy = lerp(120, 70, le);
-  hlight.style.background = le <= 0 ? 'none' : `radial-gradient(${lrx}px ${lry}px at 50% ${lcy}%, #EAF3FF 0%, #EAF3FF 42%, #CDE8FF 52%, #5CC8FF 64%, #1E5FC8 78%, rgba(14,40,96,.6) 88%, rgba(7,18,31,0) 100%)`;
-  hlight.style.opacity = clamp(le*4);
-  rvs.forEach((e,i) => { const k = clamp(a3*1.4 - i*.3); e.style.opacity = k; e.style.transform = `translateY(${(1-k)*16}px)`; });
+  const p = clamp((y - G.heroTop) / (G.heroH - vh));
+  const a1 = clamp(p/0.18), a2 = clamp((p-0.12)/0.56), a3 = clamp((p-0.66)/0.16);
+  put('clip', a1 >= 1 ? 'none' : `inset(${(250*(1-a1)).toFixed(1)}px 0 0 0)`, v => art.style.clipPath = v);
+  T.oy = 125*(1-a1);
+  put('hco', (1-a1*1.3).toFixed(3), v => heroCopy.style.opacity = v);
+  put('hct', `translate3d(0,${(-a1*40).toFixed(1)}px,0)`, v => heroCopy.style.transform = v);
+  put('hint', (1-a1*2).toFixed(3), v => hint.style.opacity = v);
+  T.dive = reduce ? 0 : ease(a2)*14; T.rot = a2*40*Math.PI/180; T.live = p < 1 && y < G.heroTop + G.heroH;
+  put('tun', (1 - clamp((a2-0.85)/0.15)).toFixed(3), v => tunnel.style.opacity = v);
+  const le = ease(clamp((a2-0.12)/0.8));
+  T.light = le;
+  put('vig', (1-le).toFixed(3), v => art.style.setProperty('--vig', v));
+  sunAt(sun1, G.sw, vh, le, 's1');
+  rvs.forEach((e,i) => { const k = clamp(a3*1.4 - i*.25); put('rv'+i, k.toFixed(3), v => { e.style.opacity = v; e.style.transform = `translate3d(0,${((1-k)*16).toFixed(1)}px,0)`; }); });
+  if (a3 >= 0.95 && !heroRolled){ heroRolled = true; odoSet(heroNum, '576', '만', 2); }
+  else if (a3 < 0.3 && heroRolled){ heroRolled = false; odoSet(heroNum, '568', '만', 1); }
 
   /* dawn: light rises from below, text flips from light to dark */
-  { const dr = dawnEl.getBoundingClientRect(); const q = clamp(-dr.top/(dawnEl.offsetHeight - vh));
-    const W2 = innerWidth, e = q*q*(3-2*q);
-    const rx = lerp(W2*0.45, W2*2.6, e), ry = lerp(vh*0.32, vh*2.8, e), cy = lerp(118, 70, e);
-    dstage.style.background = `radial-gradient(${rx}px ${ry}px at 50% ${cy}%, #E7F4FF 0%, #E7F4FF 42%, #CDE8FF 52%, #5CC8FF 64%, #1E5FC8 78%, rgba(14,40,96,.6) 88%, rgba(7,18,31,0) 100%), var(--bg)`;
-    const k = clamp((e-0.38)/0.22), c0=[232,241,248], c1=[10,26,46];
-    dtx.style.color = `rgb(${c0.map((v,i)=>Math.round(lerp(v,c1[i],k))).join(',')})`;
+  { const q = clamp((y - G.dawnTop)/(G.dawnH - vh)), e = ease(q);
+    if (y + vh > G.dawnTop && y < G.dawnTop + G.dawnH){
+      sunAt(sun2, G.sw, vh, e, 's2');
+      const k = clamp((e-0.38)/0.22), c0=[232,241,248], c1=[10,26,46];
+      put('dtx', `rgb(${c0.map((v,i)=>Math.round(lerp(v,c1[i],k))).join(',')})`, v => dtx.style.color = v);
+    }
   }
   /* statements */
-  stmts.forEach(s => {
-    const r = s.getBoundingClientRect(); const q = clamp(-r.top/(s.offsetHeight - vh));
-    const g = s.querySelector('.glow'), b = s.querySelector('.big');
-    g.style.top = lerp(15,85,q)+'%'; b.style.transform = `scale(${lerp(1.04,0.98,q)})`;
-    s.querySelector('.pin').style.opacity = clamp(Math.min(0.25+q*5, (1-q)*5));
+  G.stmts.forEach((st,i) => {
+    if (y + vh < st.top || y > st.top + st.h) return;
+    const q = clamp((y - st.top)/(st.h - vh));
+    put('sg'+i, lerp(15,85,q).toFixed(1), v => st.glow.style.top = v+'%');
+    put('sb'+i, lerp(1.04,0.98,q).toFixed(4), v => st.big.style.transform = `scale(${v})`);
+    put('sp'+i, clamp(Math.min(0.25+q*5, (1-q)*5)).toFixed(3), v => st.pin.style.opacity = v);
   });
-
-  /* line card: plan 1 -> plan 2 */
-  const lr = lineCard.getBoundingClientRect();
-  const lq = reduce ? 1 : clamp((vh*0.85 - lr.top)/(vh*0.55));
-  const ah = lerp(4,6,lq), bh = lerp(3,1,lq);
-  barA.style.flex = ah; barB.style.flex = bh;
-  barA.textContent = 'A '+ah.toFixed(1).replace('.0','')+'h'; barB.textContent = bh>0.6 ? 'B '+bh.toFixed(1).replace('.0','')+'h' : '';
-  if ((lq>0.5) !== planTwo){ planTwo = lq>0.5; odoSet(lineNum, planTwo?'576':'568', '만'); }
-  shipLbl.textContent = `A ${Math.round(lerp(60,80,lq))} · B ${Math.round(lerp(80,40,lq))}`;
-  planLbl.textContent = lq>0.5 ? '안 2 · A 80개 모두 보내기' : '안 1 · A 60개만 보내기';
-
   /* typer */
-  const gr = $('#lgrid').getBoundingClientRect();
-  typer.textContent = '▌ ' + ['order.check()','contract.min(A) = 60','line.L1 = 8h','compare(plan_1, plan_2)'][Math.floor(clamp((vh-gr.top)/(gr.height+vh))*3.99)];
-
+  const tq = clamp((y + vh - G.lgTop)/(G.lgH + vh));
+  put('typ', ['order.check()','contract.min(A) = 60','line.L1 = 8h','compare(plan_1, plan_2)'][Math.floor(tq*3.99)], v => typer.textContent = '▌ ' + v);
   activeSection();
 }
+/* line card: two plans, switched by the buttons (and once automatically on first view) */
+let manualPlan = false;
+function setPlan(two){
+  planTwo = two;
+  barA.style.flex = two ? 6 : 4; barB.style.flex = two ? 1 : 3;
+  barA.textContent = two ? 'A 6h' : 'A 4h'; barB.textContent = two ? 'B 1h' : 'B 3h';
+  odoSet(lineNum, two ? '576' : '568', '만');
+  shipLbl.textContent = two ? 'A 80 · B 40' : 'A 60 · B 80';
+  planLbl.textContent = two ? '안 2 · A 80개 모두 보내기' : '안 1 · A 60개만 보내기';
+  $$('#ptg button').forEach(bt => bt.classList.toggle('on', (bt.dataset.p === '2') === two));
+}
+$$('#ptg button').forEach(bt => bt.addEventListener('click', () => { manualPlan = true; const two = bt.dataset.p === '2'; if (two !== planTwo) setPlan(two); }));
+new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting){ ob.disconnect(); setTimeout(() => { if (!manualPlan) setPlan(true); }, reduce ? 0 : 700); } }), {threshold:.7}).observe(lineCard);
 let tick = false;
 addEventListener('scroll', () => { if (!tick){ tick = true; requestAnimationFrame(() => { frame(); tick = false; }); } }, {passive:true});
-addEventListener('resize', frame);
-frame();
+addEventListener('resize', () => { measure(); frame(); });
+measure(); frame();
+document.fonts.ready.then(() => { measure(); frame(); });
+addEventListener('load', () => { measure(); frame(); });
 })();
 </script>
 </body>

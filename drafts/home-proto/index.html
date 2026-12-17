@@ -73,16 +73,8 @@ a{color:inherit;text-decoration:none}
 .art{position:absolute;left:0;right:0;top:250px;bottom:0;z-index:1;overflow:hidden}
 .art::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);pointer-events:none;z-index:4}
 .art::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,transparent 30%,var(--bg) 85%);z-index:3;pointer-events:none}
-.tunnel{position:absolute;left:50%;top:50%;width:1400px;height:1400px;margin:-700px 0 0 -700px;will-change:transform}
-.tunnel svg{width:100%;height:100%;overflow:visible}
-.ring{transform-origin:700px 700px;animation:spin linear infinite}
-.ring text{font:500 13px var(--mono);fill:var(--ac3);letter-spacing:.06em}
-.ring.d text{fill:var(--mute)}
-.ring.s text{fill:var(--ac2)}
-.ring.o text{fill:var(--ac)}
-.ring.j text{fill:#fff;font-family:var(--sans);font-weight:600}
-@keyframes spin{to{transform:rotate(360deg)}}
-.ring.rev{animation-direction:reverse}
+.tunnel{position:absolute;inset:0}
+.tunnel canvas{display:block;width:100%;height:100%}
 .reveal{position:absolute;inset:0;z-index:5;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;clip-path:circle(0px at 50% 50%)}
 .reveal h2{margin:0;font:300 46px/1.12 var(--sans);letter-spacing:-.035em;max-width:820px;color:var(--ink)}
 .reveal p{margin:18px auto 0;font:400 15px/1.5 var(--sans);color:#3B5372;max-width:460px}
@@ -236,7 +228,7 @@ u{text-decoration:none;font-family:var(--sans);font-weight:400;font-size:.4em;le
   .hero h1{font-size:32px;word-break:keep-all}.frame{width:88%}.solution .big{font-size:34px}.case{padding:80px 20px}.case h2{font-size:30px;word-break:keep-all}.bignum{font-size:72px}.stack,.how,.imp{padding-left:16px;padding-right:16px}.pan .bd h3{font-size:22px}.foot h2{font-size:56px}.fin h2{font-size:36px}.hero-copy{flex-direction:column}.hero .side{margin-top:16px}
   .big .en{font-size:40px;white-space:normal}.big .ko{font-size:15px}.solution .big .en{font-size:44px}.cell em{font-size:44px}.cgrid,.igrid,.svc{grid-template-columns:1fr}
 }
-@media (prefers-reduced-motion:reduce){.ring{animation:none}.blk.on .ln{animation:none}}
+@media (prefers-reduced-motion:reduce){.blk.on .ln{animation:none}}
 </style>
 </head>
 <body>
@@ -511,32 +503,64 @@ const layers = [
   {cls:'d', words:['DATA FOUNDATION','원천 데이터']},
   {cls:'d', words:['DATA','DATA','DATA']},
 ];
-const C = 700, svgNS = 'http://www.w3.org/2000/svg';
-const svg = document.createElementNS(svgNS,'svg'); svg.setAttribute('viewBox','0 0 1400 1400');
-const defs = document.createElementNS(svgNS,'defs'); svg.appendChild(defs);
-const hole = document.createElementNS(svgNS,'circle'); hole.setAttribute('cx',C); hole.setAttribute('cy',C); hole.setAttribute('r',34); hole.setAttribute('fill','#EAF3FF');
-layers.forEach((L,i) => {
-  const r = 58 + i*42, fs = 11 + i*1.35;
-  const id = 'rp'+i;
-  const p = document.createElementNS(svgNS,'path');
-  p.setAttribute('id',id);
-  p.setAttribute('d',`M ${C-r},${C} a ${r},${r} 0 1,1 ${2*r},0 a ${r},${r} 0 1,1 ${-2*r},0`);
-  defs.appendChild(p);
-  const g = document.createElementNS(svgNS,'g');
-  g.setAttribute('class','ring '+L.cls+(i%2?' rev':''));
-  g.style.animationDuration = (70 + i*9) + 's';
-  const t = document.createElementNS(svgNS,'text'); t.style.fontSize = fs+'px';
-  const tp = document.createElementNS(svgNS,'textPath'); tp.setAttribute('href','#'+id);
-  const circ = 2*Math.PI*r; let s = '';
-  const unit = L.words.join('  ·  ') + '  ·  ';
-  while (s.length * fs * 0.62 < circ) s += unit;
-  tp.textContent = s; t.appendChild(tp); g.appendChild(t); svg.appendChild(g);
-  // dotted guide
-  const dc = document.createElementNS(svgNS,'circle'); dc.setAttribute('cx',C); dc.setAttribute('cy',C); dc.setAttribute('r',r+fs*0.9);
-  dc.setAttribute('fill','none'); dc.setAttribute('stroke','rgba(155,212,255,.10)'); dc.setAttribute('stroke-dasharray','1 7'); svg.appendChild(dc);
-});
-svg.appendChild(hole);
-$('#tunnel').appendChild(svg);
+/* canvas tunnel: one canvas, glyphs placed along circles, only visible glyphs drawn */
+const TCOL = {j:'#FFFFFF', o:'#5CC8FF', s:'#9BD4FF', d:'#6B8099'};
+const tunEl = $('#tunnel'), tcv = document.createElement('canvas'), tcx = tcv.getContext('2d');
+tunEl.appendChild(tcv);
+const T = {sc:1, rot:0, w:0, h:0, dpr:1, rings:[], live:true};
+function buildRings(){
+  T.rings = layers.map((L,i) => {
+    const r = 58 + i*42, fs = 11 + i*1.35;
+    const fam = L.cls==='j' ? 'Pretendard, sans-serif' : '"IBM Plex Mono", monospace';
+    const wt = L.cls==='j' ? 600 : 500;
+    tcx.font = `${wt} 100px ${fam}`;
+    const unit = L.words.join('  ·  ') + '  ·  ';
+    const chars = [...unit], track = 0.06*fs;
+    const ws = chars.map(c => tcx.measureText(c).width*fs/100 + track);
+    const unitW = ws.reduce((x,y)=>x+y,0), circ = 2*Math.PI*r;
+    const n = Math.max(1, Math.round(circ/unitW)), k = circ/(n*unitW);
+    const glyphs = []; let acc = 0;
+    for (let u=0; u<n; u++) chars.forEach((c,j) => { const w = ws[j]*k; if (c.trim()) glyphs.push({c, a:(acc + w/2)/r - Math.PI, w:w}); acc += w; });
+    return {r, fs, fam, wt, col:TCOL[L.cls], glyphs, spd:(i%2?-1:1)*2*Math.PI/(70+i*9)};
+  });
+}
+function sizeTunnel(){
+  T.dpr = Math.min(devicePixelRatio||1, 2);
+  T.w = tunEl.clientWidth; T.h = tunEl.clientHeight;
+  tcv.width = Math.round(T.w*T.dpr); tcv.height = Math.round(T.h*T.dpr);
+}
+function drawTunnel(now){
+  const {w,h,dpr,sc} = T; if (!w) return;
+  const ctx = tcx, cx = w/2, cy = h/2, half = Math.hypot(w,h)/2;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  const t = reduce ? 0 : now/1000;
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+  for (const g of T.rings){
+    const R = g.r*sc, F = g.fs*sc;
+    if (R - F*1.2 > half || F > 700) continue;          // ring is off screen or too large to read
+    if (F < 2) continue;
+    // dotted guide
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.strokeStyle = 'rgba(155,212,255,.10)'; ctx.lineWidth = Math.max(1, sc*0.6);
+    ctx.setLineDash([sc, 7*sc]); ctx.beginPath(); ctx.arc(cx,cy,R+F*0.9,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle = g.col; ctx.font = `${g.wt} ${F}px ${g.fam}`;
+    const off = T.rot + t*g.spd, m = F*1.5;
+    for (const q of g.glyphs){
+      const a = q.a + off, ca = Math.cos(a), sa = Math.sin(a);
+      const x = cx + R*ca, y = cy + R*sa;
+      if (x < -m || x > w+m || y < -m || y > h+m) continue;
+      ctx.setTransform(dpr*Math.cos(a+Math.PI/2), dpr*Math.sin(a+Math.PI/2), -dpr*Math.sin(a+Math.PI/2), dpr*Math.cos(a+Math.PI/2), x*dpr, y*dpr);
+      ctx.fillText(q.c, 0, 0);
+    }
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.setLineDash([]);
+  ctx.fillStyle = '#EAF3FF'; ctx.beginPath(); ctx.arc(cx,cy,34*sc,0,Math.PI*2); ctx.fill();
+}
+buildRings(); sizeTunnel();
+document.fonts.ready.then(() => { buildRings(); });
+addEventListener('resize', sizeTunnel);
+new ResizeObserver(sizeTunnel).observe(tunEl);
+(function loop(now){ if (T.live && !document.hidden) drawTunnel(now); requestAnimationFrame(loop); })(performance.now());
 
 /* ---------- model.log content ---------- */
 const LOG = {
@@ -701,11 +725,10 @@ function frame(){
   heroCopy.style.opacity = 1-a1*1.3; heroCopy.style.transform = `translateY(${-a1*40}px)`;
   hint.style.opacity = 1-a1*2;
   const sc = reduce ? 1 : Math.exp(a2*Math.log(58));
-  tunnel.style.transform = `scale(${sc}) rotate(${a2*50}deg)`;
+  T.sc = sc; T.rot = a2*50*Math.PI/180; T.live = p < 1 && hr.bottom > 0;
   tunnel.style.opacity = 1 - clamp((a2-0.82)/0.18);
   // hole radius on screen = 34*sc*(tunnel display scale)
-  const tw = tunnel.getBoundingClientRect().width / Math.max(sc,0.0001);
-  const holeR = 34 * (tw/1400) * sc;
+  const holeR = 34 * sc;
   const ar = art.getBoundingClientRect();
   const cx = ar.left + ar.width/2 - stage.left, cy = ar.top + ar.height/2 - stage.top;
   reveal.style.clipPath = (a2>=0.97||reduce&&p>0.2) ? 'none' : `circle(${holeR}px at ${cx}px ${cy}px)`;

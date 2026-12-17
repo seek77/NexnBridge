@@ -14,6 +14,7 @@ const OUT2 = process.argv[3] || '.'; fs.mkdirSync(OUT2, { recursive: true }); //
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   await p.goto('file://' + require('path').resolve(require('path').dirname(process.argv[2]), SPEC.page)); await p.waitForTimeout(800);
   if (SPEC.setup) await p.evaluate((c) => eval(c), SPEC.setup); await p.waitForTimeout(1800);
+  let NUM = 0; const INDEX = []; // 번호는 모든 이미지에 걸쳐 1부터 연속 (소통용: "1 8 15번 적용")
   for (const s of S) {
     await p.evaluate((c)=>eval(c), s.open); await p.waitForTimeout(1200);
     const before = (await p.screenshot()).toString('base64');
@@ -27,7 +28,7 @@ const OUT2 = process.argv[3] || '.'; fs.mkdirSync(OUT2, { recursive: true }); //
     const G=520, W=1440+G, H=980;
     const memoY0 = 420, step = (H-memoY0-20)/s.notes.length;
     let boxes='', memos='', arrows='';
-    s.notes.forEach((n,i)=>{ const r=rects[i]; if(!r) return; const k=i+1;
+    s.notes.forEach((n,i)=>{ const k=NUM+i+1; INDEX.push(`${k}. [${s.title}] ${n[1]} - ${n[2]}`); const r=rects[i]; if(!r) return;
       boxes+=`<div style="position:absolute;left:${r.x-6}px;top:${r.y+80-6}px;width:${r.w+12}px;height:${r.h+12}px;border:3px dashed #E01E1E;border-radius:6px"></div><div class="num" style="left:${r.x-20}px;top:${r.y+80-20}px">${k}</div>`;
       const my = memoY0 + i*step;
       memos+=`<div class="memo" style="top:${my}px"><div class="mh"><span class="num s">${k}</span>${n[1]}</div><div class="mb">${n[2]}</div></div>`;
@@ -50,7 +51,10 @@ const OUT2 = process.argv[3] || '.'; fs.mkdirSync(OUT2, { recursive: true }); //
     await q.setContent(html); await q.waitForTimeout(300);
     await q.screenshot({ path:`${OUT2}/${s.n}-annotated.png` }); await q.close();
     await st.evaluate(e=>e.remove());
+    NUM += s.notes.length;
     console.log(s.n, JSON.stringify(rects.map(r=>r&&[r.x|0,r.y|0,r.w|0,r.h|0])));
   }
+  fs.writeFileSync(`${OUT2}/index.txt`, INDEX.join('\n') + '\n');
+  console.log(INDEX.join('\n'));
   await b.close();
 })();

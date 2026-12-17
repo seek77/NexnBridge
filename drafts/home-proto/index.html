@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nex & Bridge — 프로토타입</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap">
+<style>
+:root{
+  --bg:#07121F; --bg2:#050E19; --card:#0F1E33; --card2:#13243B; --line:#22344D; --line2:#2C4262;
+  --ac:#5CC8FF; --ac2:#9BD4FF; --ac3:#CDE8FF; --ac4:#E7F4FF; --mute:#6B8099; --mute2:#4A5F78;
+  --ink:#0A1A2E; --paper:#EAF3FF; --red:#FF3B4E;
+  --sans:'Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif;
+  --serif:'Newsreader','Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --log:334px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ac3);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.main{width:calc(100vw - var(--log));position:relative}
+
+/* ---------- top tab bar ---------- */
+.tabs{overflow:hidden;position:fixed;top:0;left:0;width:calc(100vw - var(--log));height:28px;z-index:50;display:flex;gap:2px;padding-left:2px;background:var(--bg2);border-bottom:1px solid var(--line);font:400 11px/28px var(--mono)}
+.tabs a{padding:0 12px;color:var(--mute2);position:relative;transition:color .3s}
+.tabs a.seen{color:var(--ac2)}
+.tabs a.on{color:var(--ac)}
+.tabs a.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ac)}
+
+/* ---------- model.log panel ---------- */
+.log{position:fixed;top:0;right:0;width:var(--log);height:100vh;background:var(--bg2);z-index:60;border-left:1px solid var(--line)}
+.log-tab{height:28px;border-bottom:1px solid var(--line);font:400 11px/28px var(--mono);color:var(--ac);padding-left:12px;position:relative}
+.log-tab span{position:relative;display:inline-block;padding:0 0 0 0}
+.log-tab span::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-1px;height:2px;background:var(--ac)}
+.log-tab i{position:absolute;right:14px;top:0;font-style:normal;color:var(--mute2)}
+.log-body{position:absolute;top:48px;left:0;right:20px;bottom:20px;border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;overflow:hidden;background:var(--bg)}
+.log-scroll{position:absolute;inset:0;overflow:hidden;padding:14px 0}
+.ln{display:flex;font:400 11.5px/19px var(--mono);font-variant-numeric:tabular-nums;white-space:pre}
+.ln b{width:40px;flex:none;text-align:right;padding-right:12px;color:var(--mute2);font-weight:400;opacity:.5}
+.ln span{color:var(--ac3)}
+.ln .k{color:#7FA7FF}.ln .s{color:#F2C46D}.ln .c{color:var(--mute)}.ln .f{color:var(--ac)}.ln .n{color:#B5CEA8}.ln .r{color:#FF8FA0}
+.blk{display:none}.blk.on{display:block}
+.blk.on .ln{animation:type .25s steps(8) both}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* ---------- bottom nav ---------- */
+.nav{position:fixed;left:calc((100vw - var(--log))/2);transform:translateX(-50%);bottom:24px;z-index:70;width:min(934px,calc(100vw - var(--log) - 40px));height:44px;background:var(--ac2);border-radius:8px;display:flex;align-items:center;padding:3px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.nav .brand{height:38px;padding:0 14px;background:var(--bg);color:var(--ac);border-radius:6px;display:flex;align-items:center;font:500 18px/1 var(--sans);letter-spacing:-.02em}
+.nav .menu{display:flex;gap:30px;margin:0 auto;font:400 15px/1 var(--sans);color:var(--ink)}
+.nav .menu a{display:flex;align-items:center;gap:6px}
+.nav .lang{font:400 12px/1 var(--mono);color:var(--ink);margin-right:16px;opacity:.8}
+.plus{display:inline-flex;align-items:center;height:38px;border-radius:6px;background:var(--bg);color:var(--ac);font:400 12px/1 var(--mono);padding:0 16px 0 0;gap:12px}
+.plus::before{content:"+";display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:6px;background:var(--ac);color:var(--ink);font:300 26px/1 var(--sans)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:2px;font:400 12px/1 var(--mono);letter-spacing:.02em}
+.btn i{width:40px;height:40px;border-radius:8px;background:var(--ac);color:var(--ink);display:flex;align-items:center;justify-content:center;font:300 28px/1 var(--sans);font-style:normal}
+.btn span{height:40px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--ac);border-radius:8px;color:var(--ac)}
+.btn.dark i{background:var(--ink);color:var(--ac2)}
+.btn.dark span{border-color:var(--ink);color:var(--ink)}
+.btn.sm i{width:30px;height:30px;font-size:22px}.btn.sm span{height:30px;font-size:11px;padding:0 10px}
+
+/* ---------- hero + tunnel ---------- */
+.hero{height:380vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.hero-copy{position:absolute;top:56px;left:24px;right:24px;display:flex;justify-content:space-between;z-index:3}
+.hero h1{margin:0;font:300 52px/1.12 var(--sans);letter-spacing:-.035em;color:#E8F1F8;max-width:820px}
+.hero .side{width:330px;font:400 15px/1.45 var(--sans);color:var(--ac3);letter-spacing:-.01em}
+.hero .side p{margin:6px 0 22px}
+.art{position:absolute;left:0;right:0;top:250px;bottom:0;z-index:1;overflow:hidden}
+.art::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);pointer-events:none;z-index:4}
+.art::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,transparent 30%,var(--bg) 85%);z-index:3;pointer-events:none}
+.tunnel{position:absolute;left:50%;top:50%;width:1400px;height:1400px;margin:-700px 0 0 -700px;will-change:transform}
+.tunnel svg{width:100%;height:100%;overflow:visible}
+.ring{transform-origin:700px 700px;animation:spin linear infinite}
+.ring text{font:500 13px var(--mono);fill:var(--ac3);letter-spacing:.06em}
+.ring.d text{fill:var(--mute)}
+.ring.s text{fill:var(--ac2)}
+.ring.o text{fill:var(--ac)}
+.ring.j text{fill:#fff;font-family:var(--sans);font-weight:600}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring.rev{animation-direction:reverse}
+.reveal{position:absolute;inset:0;z-index:5;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;clip-path:circle(0px at 50% 50%)}
+.reveal h2{margin:0;font:300 46px/1.12 var(--sans);letter-spacing:-.035em;max-width:820px;color:var(--ink)}
+.reveal p{margin:18px auto 0;font:400 15px/1.5 var(--sans);color:#3B5372;max-width:460px}
+.reveal .rv{opacity:0;transform:translateY(16px)}
+.scrollhint{position:absolute;left:24px;bottom:84px;font:400 11px var(--mono);color:var(--mute);z-index:3}
+
+/* ---------- issue statements ---------- */
+.stmt{height:140vh;position:relative}
+.stmt .pin{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.frame{position:relative;width:min(820px,82%);aspect-ratio:1.9;display:flex;align-items:center;justify-content:center}
+.frame .cr{position:absolute;width:13px;height:13px;color:var(--ac);font:300 18px/13px var(--sans);text-align:center}
+.frame .cr.tl{left:-6px;top:-6px}.frame .cr.tr{right:-6px;top:-6px}.frame .cr.bl{left:-6px;bottom:-6px}.frame .cr.br{right:-6px;bottom:-6px}
+.frame .edge{position:absolute;inset:0;border:1px solid rgba(92,200,255,.12)}
+.big{position:relative;z-index:2;text-align:center}
+.big .lb{display:block;font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ac);margin-bottom:26px}
+.big .en{display:block;font:300 76px/1 var(--serif);letter-spacing:-.025em;color:#F4F9FF;white-space:nowrap}
+
+.big .ko{display:block;margin-top:24px;font:300 19px/1.4 var(--sans);letter-spacing:-.01em;color:var(--ac3)}
+.glow{position:absolute;left:-30%;right:-30%;height:1px;top:50%;background:linear-gradient(90deg,transparent,rgba(155,212,255,.5),transparent);z-index:1}
+.stmt.red .glow{background:linear-gradient(90deg,transparent,rgba(255,59,78,.7),transparent)}
+.stmt.red .cr.tr{color:var(--red)}
+.stmt.red .pin{background:repeating-linear-gradient(115deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px)}
+.tiny{position:absolute;font:400 9px/1.4 var(--mono);color:var(--mute2);white-space:pre}
+.solution{height:110vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
+.solution .big .en{font-size:68px}
+.solution p{margin:26px 0 0;font:300 21px/1.4 var(--sans);letter-spacing:-.01em;color:var(--ac4);max-width:520px}
+.vline{position:absolute;left:50%;width:1px;background:var(--line2)}
+
+/* ---------- letter grid ---------- */
+.lgrid{position:relative;border-top:1px solid var(--ac3)}
+.lrow{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--ac3)}
+.cell{aspect-ratio:1;border-right:1px solid var(--ac3);position:relative;display:flex;align-items:center;justify-content:center;background:var(--bg2)}
+.cell:last-child{border-right:0}
+.cell::after{content:"";position:absolute;right:-4px;bottom:-4px;width:7px;height:7px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);z-index:2}
+.cell em{font:200 80px/1 var(--sans);font-style:normal;color:#fff;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+.cell.on em{opacity:1;transform:none}
+.cell.acc{background:var(--ac)}
+.cell.acc small{position:absolute;left:8px;top:8px;font:400 9px/1.3 var(--mono);color:var(--ink)}
+.cell .cap{position:absolute;left:8px;bottom:8px;font:400 9px var(--mono);color:var(--mute)}
+.typer{position:absolute;left:calc(100%/7 + 40px);top:calc(100%/3*1 + 90px);font:400 11px var(--mono);color:var(--ac);background:#0d2236;padding:6px 10px;border-radius:5px;z-index:3}
+
+/* ---------- light case band ---------- */
+.case{background:linear-gradient(180deg,var(--ac4) 0%,#D7ECFF 40%,#A9DBFF 100%);color:var(--ink);padding:110px 56px 130px;position:relative}
+.eyebrow{font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-align:center;color:var(--ink)}
+.case-ser{text-align:center;margin-top:22px;font:300 40px/1 var(--serif);color:var(--ink)}
+.case h2{margin:14px auto 0;font:500 40px/1.1 var(--sans);letter-spacing:-.03em;text-align:center;max-width:620px;color:var(--ink)}
+.case .sub{margin:18px auto 0;font:400 14px/1.45 var(--sans);text-align:center;color:#4E6684;max-width:420px}
+.cgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-top:70px;align-items:start}
+.ccard{border-radius:10px;position:relative;overflow:hidden}
+.c1{background:rgba(255,255,255,.75);height:300px;padding:18px;box-shadow:0 10px 40px rgba(10,40,80,.08)}
+.c1 .lbl,.c3 .lbl,.c4 .lbl{font:400 14px/1.2 var(--sans);letter-spacing:-.01em}
+.blob{position:absolute;left:50%;top:58%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,var(--ac) 0%,rgba(92,200,255,.6) 45%,transparent 70%);filter:blur(10px)}
+.blob::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 2px,transparent 2px 9px)}
+.c1 .val{position:absolute;right:18px;bottom:16px;font:300 52px/1 var(--serif);letter-spacing:-.02em;color:var(--ink)}
+.bignum{font:300 136px/.9 var(--serif);color:var(--ink);letter-spacing:-.02em;font-variant-numeric:lining-nums proportional-nums}
+u{text-decoration:none;font-family:var(--sans);font-weight:400;font-size:.4em;letter-spacing:0;margin-left:.08em;opacity:.7}
+.bignum.ink{color:var(--ink)}
+.cap2{font:400 13px/1.3 var(--sans);color:#3F86B8;margin-top:10px}
+.c3{background:var(--ink);color:var(--ac3);padding:18px;height:210px}
+.c3 .row{display:flex;align-items:baseline;gap:18px;margin-top:14px}
+.c3 .row b{font:400 11px var(--mono);color:var(--mute);width:16px}
+.c3 .row strong{font:300 64px/.95 var(--serif);color:#E8F1F8;letter-spacing:-.02em;font-variant-numeric:lining-nums}
+.c3 .row span{font:400 12px var(--mono);color:var(--mute)}
+.c4{background:var(--ink);color:var(--ac3);padding:18px;display:grid;grid-template-columns:1fr 150px;gap:18px;align-items:end}
+.bars{display:flex;height:54px;border-radius:4px;overflow:hidden;margin:16px 0 10px}
+.bars div{display:flex;align-items:center;justify-content:center;font:400 11px var(--mono);transition:none;white-space:nowrap;overflow:hidden}
+.bars .a{background:var(--ac);color:var(--ink)}
+.bars .x{background:repeating-linear-gradient(45deg,#1b3150 0 4px,#2e4c73 4px 6px)}
+.bars .b{background:#2D5C88;color:var(--ac4)}
+.hours{display:grid;grid-template-columns:repeat(8,1fr);font:400 9px var(--mono);color:var(--mute2)}
+.c4 .res{font:400 12px var(--mono);color:var(--mute)}
+.c4 .res strong{display:block;font:300 48px/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums;color:var(--ac);margin-top:6px}
+.c4 .plan{font:400 11px var(--mono);color:var(--ac2)}
+.flip{margin-top:28px;display:flex;align-items:flex-end;gap:16px}
+.case .cta{text-align:center;margin-top:60px}
+
+/* ---------- define/connect/verify ---------- */
+.sta{padding:140px 0 40px;text-align:center}
+.sta h2{margin:0 auto;font:500 40px/1.12 var(--sans);letter-spacing:-.03em;color:#fff;max-width:640px}
+.stack{padding:40px 56px 160px}
+.pan{position:sticky;background:var(--bg);border-radius:12px;margin-bottom:22px}
+.pan:nth-child(1){top:44px}.pan:nth-child(2){top:100px}.pan:nth-child(3){top:156px}
+.pan .hd{height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--bg2);border-radius:12px;font:500 30px/1 var(--sans);letter-spacing:-.02em;color:#fff}
+.pan .hd small{font:400 11px var(--mono);color:var(--mute);margin-left:6px;letter-spacing:.06em}
+.pan .hd svg{width:22px;height:22px}
+.pan .bd{position:relative;min-height:470px;border-radius:12px;margin-top:8px;padding:34px 36px;overflow:hidden;background:var(--card)}
+.pan .bd h3{margin:0;font:300 30px/1.22 var(--sans);letter-spacing:-.025em;color:#fff;max-width:560px;position:relative;z-index:2}
+.pan ul{list-style:none;margin:34px 0 0;padding:0;max-width:520px;position:relative;z-index:2}
+.pan li{margin:0 0 18px}
+.pan li b{display:block;font:600 12px/1.3 var(--sans);letter-spacing:.02em;color:var(--ac4)}
+.pan li span{font:400 13px/1.4 var(--sans);color:var(--mute)}
+.pan .ics{display:flex;gap:56px;margin-top:26px;position:relative;z-index:2}
+.pan .ics div{font:400 11.5px/1.35 var(--sans);color:var(--ac3);max-width:120px}
+.pan .ics div::before{content:"";display:block;width:16px;height:16px;border:1.3px solid var(--ac3);border-radius:3px;margin-bottom:10px}
+.pix{position:absolute;right:0;top:0;bottom:0;width:55%;display:grid;grid-template-columns:repeat(10,1fr);grid-auto-rows:1fr;filter:blur(2px);opacity:.9;z-index:1;mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.pix i{display:block}
+
+/* ---------- platform / how ---------- */
+.plat{padding:170px 24px 190px;text-align:center}
+.plat h2{margin:16px auto 0;font:600 38px/1.3 var(--sans);letter-spacing:-.02em;color:#E8F1F8;max-width:560px}
+.plat p{margin:18px auto 30px;font:400 14px/1.45 var(--sans);color:var(--mute);max-width:400px}
+.how{padding:60px 56px 150px;text-align:center}
+.how h2{margin:0 0 70px;font:500 46px/1.05 var(--sans);letter-spacing:-.035em;color:#fff}
+.how h2 .ser{display:block;font:300 30px/1.1 var(--serif);color:#E8F1F8;letter-spacing:-.01em;margin-bottom:18px}
+.how h2 em{font-style:normal;color:#E8F1F8;display:block}
+.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:left}
+.svc a{height:220px;background:var(--card);border-radius:10px;padding:18px;position:relative;display:flex;align-items:flex-end;font:300 19px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ac3);transition:background .25s}
+.svc a:hover{background:var(--card2)}
+.svc a::before{content:"→";position:absolute;right:16px;top:16px;width:26px;height:26px;border:1px solid var(--mute);border-radius:6px;display:flex;align-items:center;justify-content:center;font:400 13px/1 var(--sans);color:var(--ac3)}
+.how .cta{margin-top:44px}
+
+/* ---------- people / impact ---------- */
+.imp{padding:100px 56px 140px}
+.imp h2{margin:0 0 50px 80px;font:600 38px/1.3 var(--sans);letter-spacing:-.02em;color:#E8F1F8}
+.imp h2 .ser{display:block;font:300 28px/1.1 var(--serif);color:#E8F1F8;margin-bottom:14px}
+.igrid{display:grid;grid-template-columns:200px 1fr 170px;gap:14px}
+.who div{height:72px;border-radius:10px;padding:14px;font:400 11px/1.3 var(--sans);color:var(--mute);margin-bottom:6px;border:1px dashed var(--line2)}
+.who div:first-child{background:var(--card);color:var(--ac3);border-style:solid;border-color:var(--card)}
+.story{background:var(--card);border-radius:10px;padding:18px 18px;min-height:300px;position:relative}
+.story h3{margin:0;font:400 21px/1.2 var(--sans);letter-spacing:-.02em;color:#fff;max-width:420px}
+.story p{font:400 13px/1.5 var(--sans);color:var(--mute);max-width:440px}
+.story .btn{position:absolute;left:18px;bottom:18px}
+.kpi div{background:var(--card);border-radius:10px;padding:14px;height:143px;margin-bottom:14px;position:relative}
+.kpi strong{font:300 40px/1 var(--serif);letter-spacing:-.02em;color:var(--ac3)}
+.kpi span{position:absolute;left:14px;bottom:14px;font:400 9px/1.35 var(--mono);color:var(--mute);text-transform:uppercase}
+.tag{display:inline-block;background:#FFD36B;color:var(--ink);font:600 9px/1 var(--sans);padding:3px 5px;border-radius:3px;vertical-align:4px;margin-left:6px}
+.imp .cta{text-align:center;margin-top:44px}
+
+/* ---------- final CTA + footer ---------- */
+.fin{height:120vh;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,var(--bg) 0%,#050d18 40%,var(--bg2) 100%)}
+.fin h2{margin:0;font:600 40px/1.3 var(--sans);letter-spacing:-.02em;color:#E8F1F8}
+.fin h2 .ser{display:block;font:italic 300 34px/1.1 var(--serif);color:#E8F1F8;margin-bottom:20px;letter-spacing:-.01em}
+.fin h2 em{font-style:normal;display:block}
+.fin p{font:400 14px/1.45 var(--sans);color:var(--mute);margin:22px 0 0}
+.fin .cta{margin-top:30px}
+.bars-v{position:absolute;left:0;right:0;bottom:0;height:55%;display:flex;pointer-events:none}
+.bars-v i{flex:1;background:linear-gradient(180deg,transparent,rgba(92,200,255,.0) 20%,rgba(92,200,255,.45) 100%)}
+.foot{height:100vh;background:var(--ac);color:var(--ink);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.foot svg.persp{position:absolute;inset:0;width:100%;height:100%}
+.foot h2{position:relative;margin:0;font:300 112px/.95 var(--serif);text-align:center;color:var(--ink);letter-spacing:-.03em}
+
+.foot .ctas{position:relative;display:flex;gap:8px;margin-top:22px}
+.foot .wm{position:absolute;left:22px;top:20px;font:600 22px/1 var(--sans);letter-spacing:-.03em}
+.foot .code{position:absolute;font:400 9px/1.35 var(--mono);color:rgba(10,26,46,.55);white-space:pre}
+.foot .legal{position:absolute;left:22px;bottom:22px;font:400 10px/1.7 var(--sans)}
+.foot .made{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:400 10px var(--sans)}
+
+@media (max-width:1023px){
+  :root{--log:0px}.log{display:none}
+  .nav .menu{display:none}
+  .hero h1{font-size:32px;word-break:keep-all}.frame{width:88%}.solution .big{font-size:34px}.case{padding:80px 20px}.case h2{font-size:30px;word-break:keep-all}.bignum{font-size:72px}.stack,.how,.imp{padding-left:16px;padding-right:16px}.pan .bd h3{font-size:22px}.foot h2{font-size:56px}.fin h2{font-size:36px}.hero-copy{flex-direction:column}.hero .side{margin-top:16px}
+  .big .en{font-size:40px;white-space:normal}.big .ko{font-size:15px}.solution .big .en{font-size:44px}.cell em{font-size:44px}.cgrid,.igrid,.svc{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}.blk.on .ln{animation:none}}
+</style>
+</head>
+<body>
+
+<nav class="tabs" id="tabs">
+  <a href="#index" data-s="index">index.page</a>
+  <a href="#issue" data-s="issue">issue.section</a>
+  <a href="#case" data-s="case">case.section</a>
+  <a href="#method" data-s="method">method.section</a>
+  <a href="#platform" data-s="platform">platform.section</a>
+  <a href="#people" data-s="people">people.section</a>
+</nav>
+
+<aside class="log" aria-hidden="true">
+  <div class="log-tab"><span>Model.log</span><i>×</i></div>
+  <div class="log-body"><div class="log-scroll" id="logScroll"></div></div>
+</aside>
+
+<div class="main">
+
+<!-- ===== HERO + TUNNEL ===== -->
+<section class="hero" id="index" data-s="index">
+  <div class="stage">
+    <div class="hero-copy" id="heroCopy">
+      <h1>기업의 업무 기준으로<br>데이터를 분석하는 AI를 구축합니다</h1>
+      <div class="side">
+        <p>현업과 함께 용어·지표·규정의 의미를 정리하고, 온톨로지와 지식 그래프로 업무 간 관계를 연결합니다. AI가 질문에 맞는 기준을 찾아 회사 데이터를 분석하고 대안을 제시하도록 설계합니다.</p>
+        <a class="btn" href="#case"><i>+</i><span>사례 보기</span></a>
+      </div>
+    </div>
+    <div class="art" id="art"><div class="tunnel" id="tunnel"></div></div>
+    <div class="scrollhint" id="hint">◎ 스크롤하여 들어가기</div>
+    <div class="reveal" id="reveal">
+      <h2 class="rv">기업의 업무와 데이터를<br>AI가 실제 업무에 활용할 수 있는<br>지식으로 만듭니다</h2>
+      <p class="rv">현업의 프로세스와 판단 기준, 데이터의 의미와 관계를 구조화합니다. 이를 기반으로 AI Agent와 업무 Application을 구축합니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ISSUE ===== -->
+<div id="issue" data-s="issue">
+  <section class="stmt">
+    <div class="pin">
+      <div class="frame"><div class="edge"></div><b class="cr tl">+</b><b class="cr tr">+</b><b class="cr bl">+</b><b class="cr br">+</b>
+        <div class="glow"></div>
+        <div class="big"><span class="en">Not by the model alone.</span><span class="ko">기업 AI는 모델이나 프롬프트만으로 완성되지 않습니다</span></div>
+        <div class="tiny" style="left:-110px;top:40%">MODEL.ONLY
+PROMPT.ONLY
+= INCOMPLETE</div>
+        <div class="tiny" style="right:-96px;bottom:22%">// 업무 기준
+// 데이터 의미
+// 통제 기준</div>
+      </div>
+    </div>
+  </section>
+  <section class="stmt red">
+    <div class="pin">
+      <div class="frame"><div class="edge"></div><b class="cr tl">+</b><b class="cr tr">+</b><b class="cr bl">+</b><b class="cr br">+</b>
+        <div class="glow"></div>
+        <div class="big"><span class="en">Search is not a rule.</span><span class="ko">문서를 검색하는 것과 업무 기준을 적용하는 것은 다릅니다</span></div>
+        <div class="tiny" style="left:-120px;top:30%">RAG.find(doc)
+≠ rule.apply()</div>
+        <div class="tiny" style="right:-110px;top:62%">용어의 다른 의미
+적용 조건과 예외
+상충하는 근거</div>
+      </div>
+    </div>
+  </section>
+  <section class="stmt">
+    <div class="pin">
+      <div class="frame"><div class="edge"></div><b class="cr tl">+</b><b class="cr tr">+</b><b class="cr bl">+</b><b class="cr br">+</b>
+        <div class="glow"></div>
+        <div class="big"><span class="en">Accuracy is not operation.</span><span class="ko">PoC의 정확도만으로 운영 가능성을 판단할 수 없습니다</span></div>
+        <div class="tiny" style="left:-100px;bottom:18%">quality
+access
+trace
+cost</div>
+      </div>
+    </div>
+  </section>
+  <section class="solution">
+    <div class="vline" style="top:0;height:18vh"></div>
+    <div class="big"><span class="en">Business-led, knowledge-powered.</span></div>
+    <p>업무의 판단 기준을 정의하고,<br>실제 사례로 검증합니다</p>
+    <div class="vline" style="bottom:0;height:18vh"></div>
+  </section>
+</div>
+
+<!-- ===== LETTER GRID ===== -->
+<section class="lgrid" id="lgrid">
+  <div class="lrow"><div class="cell"><em>물</em></div><div class="cell"><em>량</em></div><div class="cell"><em>이</em></div><div class="cell"></div><div class="cell"><em>부</em></div><div class="cell"><em>족</em></div><div class="cell"><em>하</em></div></div>
+  <div class="lrow"><div class="cell"><em>면</em></div><div class="cell"></div><div class="cell"></div><div class="cell"><em>어</em></div><div class="cell"><em>느</em></div><div class="cell"></div><div class="cell"></div></div>
+  <div class="lrow"><div class="cell acc"><small>LINE L1
+8H / WEEK</small></div><div class="cell"><em>주</em></div><div class="cell"><em>문</em></div><div class="cell"><em>부</em></div><div class="cell"><em>터</em></div><div class="cell"><em>?</em></div><div class="cell"><span class="cap">A 80 · B 120</span></div></div>
+  <div class="typer" id="typer">▌ order.check()</div>
+</section>
+
+<!-- ===== CASE (light band) ===== -->
+<section class="case" id="case" data-s="case">
+  <div class="eyebrow">공급계획 · 가상 사례</div>
+  <div class="case-ser">Fewer units, more profit.</div>
+  <h2>20개 덜 보내는데<br>왜 이익은 늘어날까요?</h2>
+  <p class="sub">A는 시간당 10개를 만들고 개당 공헌이익은 8만 원입니다. B는 시간당 20개를 만들고 개당 공헌이익은 2.8만 원입니다.</p>
+
+  <div class="cgrid">
+    <div>
+      <div class="ccard c1"><div class="lbl">안 2의 비교이익 증가</div><div class="blob"></div><div class="val" data-count="8" data-pre="+" data-suf="만 원">+8만 원</div></div>
+      <div style="margin-top:70px;padding-left:8px">
+        <div class="bignum ink" data-count="16000" data-fmt="1">16,000</div>
+        <div class="cap2" style="color:#4E6684">결과가 뒤집히는 A 부족 손실 (원/개)<br>B 지연 비용을 개당 2만 원으로 둘 때</div>
+      </div>
+    </div>
+    <div>
+      <div style="text-align:right;padding-right:6px">
+        <div class="bignum" id="caseNum">576<u>만</u></div>
+        <div class="cap2">A 80개 · B 40개 출하 시 주간 비교이익</div>
+      </div>
+      <div class="ccard c3" style="margin-top:28px">
+        <div class="lbl">병목 라인 1시간당 공헌이익</div>
+        <div class="row"><b>A</b><strong>80<u>만</u></strong><span>10개/h × 8만</span></div>
+        <div class="row"><b>B</b><strong>56<u>만</u></strong><span>20개/h × 2.8만</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ccard c4" style="margin-top:22px" id="lineCard">
+    <div>
+      <div class="lbl">생산라인 L1 · 8시간 배정 <span class="plan" id="planLbl">안 1 · A 60개만 보내기</span></div>
+      <div class="bars"><div class="a" id="barA">A 4h</div><div class="x" style="flex:1"></div><div class="b" id="barB">B 3h</div></div>
+      <div class="hours"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+    </div>
+    <div class="res">주간 비교이익<strong id="lineNum">568<u>만</u></strong><span id="shipLbl">A 60 · B 80</span></div>
+  </div>
+
+  <div class="cta"><a class="btn dark" href="#"><i>+</i><span>사례 자세히 보기</span></a></div>
+</section>
+
+<!-- ===== METHOD ===== -->
+<div id="method" data-s="method">
+  <div class="sta"><h2>업무의 판단 기준을 정의하고,<br>실제 사례로 검증합니다</h2></div>
+  <div class="stack">
+    <div class="pan">
+      <div class="hd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>정의<small>DEFINE</small></div>
+      <div class="bd"><div class="pix" data-tone="blue"></div>
+        <h3>업무 자료와 현업의 경험, 컨설팅에서 축적한 방법론과 산업별 베스트 프랙티스를 바탕으로 판단 기준을 정의합니다.</h3>
+        <ul>
+          <li><b>해결할 문제와 목표를 정합니다</b><span>업무의 의사결정 과정과 주요 제약을 분석해 해결할 문제를 정의합니다.</span></li>
+          <li><b>판단 기준을 도출하고 정의합니다</b><span>고객의 업무 목표와 제약에 맞춰 판단 기준과 예외 조건을 정의합니다.</span></li>
+          <li><b>판단 유형에 맞게 AI를 설계합니다</b><span>분류·예측·원인 분석·대안 평가 등 판단 유형에 따라 모델과 분석 기법을 선택합니다.</span></li>
+        </ul>
+        <div class="ics"><div>의사결정 과정</div><div>주요 제약</div><div>평가 기준</div></div>
+      </div>
+    </div>
+    <div class="pan">
+      <div class="hd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8 7l7.5 1M7 8l2.5 8M16.5 10l-5 6"/></svg>연결<small>CONNECT</small></div>
+      <div class="bd"><div class="pix" data-tone="red"></div>
+        <h3>현업과 함께 용어·지표·규정의 의미를 정리하고, 온톨로지와 지식 그래프로 업무 간 관계를 연결합니다.</h3>
+        <ul>
+          <li><b>BUSINESS ONTOLOGY</b><span>핵심 업무 개념과 속성, 관계, 상태, 이벤트, 책임과 판단 맥락을 정의합니다.</span></li>
+          <li><b>KNOWLEDGE GRAPH</b><span>문서와 데이터, 규정, 조직, 업무 객체와 판단 근거를 식별 가능한 Node와 관계로 구성합니다.</span></li>
+          <li><b>DECISION KNOWLEDGE & BUSINESS RULES</b><span>업무 질문과 지표, 판단 조건, 임계값, 예외, 승인과 실행 조건을 구조화합니다.</span></li>
+        </ul>
+        <div class="ics"><div>데이터 모델</div><div>시맨틱 계층</div><div>온톨로지 · 지식 그래프</div></div>
+      </div>
+    </div>
+    <div class="pan">
+      <div class="hd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg>검증<small>VERIFY</small></div>
+      <div class="bd"><div class="pix" data-tone="teal"></div>
+        <h3>같은 질문을 다시 실행해 더 나은 답을 얻는 것과 시스템을 개선하는 것은 다릅니다. 변경 전후의 평가로 수정 효과를 확인합니다.</h3>
+        <ul>
+          <li><b>업무 사례로 검증하고 개선합니다</b><span>실제 업무 사례와 예외 조건으로 계산의 정확성, 판단 근거, 권한 준수를 검증합니다.</span></li>
+          <li><b>EVALUATION & RELEASE</b><span>Evaluation Set과 평가 지표, 배포 승인 조건을 정의하고 변경 전후의 회귀 테스트를 수행합니다.</span></li>
+          <li><b>TRACEABILITY & AUDIT</b><span>입력과 참조 정보, 모델 응답, 도구 호출, 실행 결과와 사용자 조치를 추적합니다.</span></li>
+        </ul>
+        <div class="ics"><div>계산의 정확성</div><div>판단 근거</div><div>권한 준수</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PLATFORM / HOW ===== -->
+<div id="platform" data-s="platform">
+  <section class="plat">
+    <div class="eyebrow" style="color:var(--ac3)">NEX &amp; BRIDGE · SHARED KNOWLEDGE</div>
+    <h2>업무별 Agent,<br>기업의 공통 지식 기반</h2>
+    <p>여러 업무가 연관된 요청은 Coordinator가 전문 Agent에 전달합니다. 각 Agent는 같은 지표와 규칙을 참조하고, 정해진 검증·승인 절차에 따라 결과를 업무에 반영합니다.</p>
+    <a class="btn sm" href="#"><i>+</i><span>공통 지식 기반 보기</span></a>
+  </section>
+  <section class="how">
+    <h2><span class="ser">From strategy to operations.</span>AI 전략부터 Knowledge·Data,<em>Application과 운영까지</em></h2>
+    <div class="svc">
+      <a href="#">AI 전략·<br>아키텍처</a>
+      <a href="#">Enterprise Knowledge<br>Engineering</a>
+      <a href="#">데이터 플랫폼·<br>엔지니어링</a>
+      <a href="#">Agentic Analytics<br>&amp; Applications</a>
+      <a href="#">AgentOps &amp;<br>Managed Operations</a>
+      <a href="#">Snowflake<br>Services</a>
+    </div>
+    <div class="cta"><a class="btn sm" href="#"><i>+</i><span>서비스 전체 보기</span></a></div>
+  </section>
+</div>
+
+<!-- ===== PEOPLE / IMPACT ===== -->
+<section class="imp" id="people" data-s="people">
+  <h2><span class="ser">People &amp; experience.</span>현업과 컨설팅,<br>시스템 구축 경험</h2>
+  <div class="igrid">
+    <div class="who"><div>[이름]<br>[직함]</div><div>[이름]<br>[직함]</div><div>[이름]<br>[직함]</div></div>
+    <div class="story">
+      <h3>문제를 정의한 사람이 구현까지</h3>
+      <p>핵심 구성원은 대기업 현업과 글로벌 컨설팅에서 전략·프로세스·데이터·시스템 전환을 담당했습니다. 컨설턴트가 설계·구현을 직접 수행하며 Data·AI·IT 엔지니어와 협업합니다.</p>
+      <a class="btn sm" href="#"><span>회사소개</span></a>
+    </div>
+    <div class="kpi">
+      <div><strong>3건</strong><span class="tag">가정</span><span>수행 프로젝트<br>공급망 · 수익성</span></div>
+      <div><strong>○주</strong><span class="tag">가정</span><span>첫 과제 기간</span></div>
+    </div>
+  </div>
+  <div class="cta"><a class="btn sm" href="#"><span>최근 글과 주요 연재</span><i>→</i></a></div>
+</section>
+
+<!-- ===== FINAL CTA ===== -->
+<section class="fin" id="fin" data-s="people">
+  <h2><span class="ser">Tell us what you are working on.</span>추진 중인 과제를<em>알려주세요</em></h2>
+  <div class="cta"><a class="btn sm" href="#"><i>+</i><span>문의하기</span></a></div>
+  <p>현재 업무의 문제와 기대하는 변화, 지식·데이터·시스템 환경을<br>함께 검토해 수행 범위를 제안합니다.</p>
+  <div class="bars-v" id="barsV"></div>
+</section>
+
+<footer class="foot">
+  <svg class="persp" id="persp" preserveAspectRatio="none"></svg>
+  <div class="wm">Nex &amp; Bridge</div>
+  <div class="code" style="left:230px;top:24px">def hello(self):
+    print('업무 기준으로 데이터를 분석합니다')</div>
+  <div class="code" style="right:24px;top:24px;text-align:right">ontology.link(주문, 계약, 라인)
+semantic.define(공헌이익)
+eval.run(실제_사례)</div>
+  <h2>Business-led.<br>Knowledge-powered.</h2>
+  <div class="ctas"><a class="btn dark sm" href="#"><i>+</i><span>문의하기</span></a><a class="btn dark sm" href="#"><i>→</i><span>공급계획 시뮬레이터</span></a></div>
+  <div class="legal">개인정보처리방침<br>© 2026 Nex &amp; Bridge Co., Ltd.</div>
+</footer>
+
+</div>
+
+<nav class="nav">
+  <a class="brand" href="#index">Nex &amp; Bridge</a>
+  <div class="menu"><a href="#">서비스 ⌄</a><a href="#">Applications ⌄</a><a href="#">일하는 방식</a><a href="#">Insights</a><a href="#">회사소개</a></div>
+  <span class="lang">KO / EN</span>
+  <a class="plus" href="#fin">문의</a>
+</nav>
+
+<script>
+(() => {
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v,a=0,b=1) => Math.min(b,Math.max(a,v));
+const lerp = (a,b,t) => a+(b-a)*t;
+
+/* ---------- tunnel ---------- */
+const layers = [
+  {cls:'j', words:['판단 기준','JUDGMENT']},
+  {cls:'j', words:['어떤 약속을 먼저 지킬까','승인 조건']},
+  {cls:'o', words:['고객 → 계약','제품 → 라인','ONTOLOGY']},
+  {cls:'o', words:['주문 ─ 계약 ─ 행사 ─ 설비','KNOWLEDGE GRAPH']},
+  {cls:'o', words:['BUSINESS RULES','예외 조건','근거']},
+  {cls:'s', words:['시간당 공헌이익','SEMANTIC LAYER']},
+  {cls:'s', words:['가용 재고','출시 부족 손실','지표 정의']},
+  {cls:'s', words:['METRICS','계산 기준','집계 단위']},
+  {cls:'d', words:['주문','재고','생산계획','DATA MODEL']},
+  {cls:'d', words:['출하','원가','라인 가동','SAP','ERP']},
+  {cls:'d', words:['ORDER','INVENTORY','CAPACITY','COST']},
+  {cls:'d', words:['주문','재고','생산','원가','출하','DATA']},
+  {cls:'d', words:['DATA FOUNDATION','원천 데이터']},
+  {cls:'d', words:['DATA','DATA','DATA']},
+];
+const C = 700, svgNS = 'http://www.w3.org/2000/svg';
+const svg = document.createElementNS(svgNS,'svg'); svg.setAttribute('viewBox','0 0 1400 1400');
+const defs = document.createElementNS(svgNS,'defs'); svg.appendChild(defs);
+const hole = document.createElementNS(svgNS,'circle'); hole.setAttribute('cx',C); hole.setAttribute('cy',C); hole.setAttribute('r',34); hole.setAttribute('fill','#EAF3FF');
+layers.forEach((L,i) => {
+  const r = 58 + i*42, fs = 11 + i*1.35;
+  const id = 'rp'+i;
+  const p = document.createElementNS(svgNS,'path');
+  p.setAttribute('id',id);
+  p.setAttribute('d',`M ${C-r},${C} a ${r},${r} 0 1,1 ${2*r},0 a ${r},${r} 0 1,1 ${-2*r},0`);
+  defs.appendChild(p);
+  const g = document.createElementNS(svgNS,'g');
+  g.setAttribute('class','ring '+L.cls+(i%2?' rev':''));
+  g.style.animationDuration = (70 + i*9) + 's';
+  const t = document.createElementNS(svgNS,'text'); t.style.fontSize = fs+'px';
+  const tp = document.createElementNS(svgNS,'textPath'); tp.setAttribute('href','#'+id);
+  const circ = 2*Math.PI*r; let s = '';
+  const unit = L.words.join('  ·  ') + '  ·  ';
+  while (s.length * fs * 0.62 < circ) s += unit;
+  tp.textContent = s; t.appendChild(tp); g.appendChild(t); svg.appendChild(g);
+  // dotted guide
+  const dc = document.createElementNS(svgNS,'circle'); dc.setAttribute('cx',C); dc.setAttribute('cy',C); dc.setAttribute('r',r+fs*0.9);
+  dc.setAttribute('fill','none'); dc.setAttribute('stroke','rgba(155,212,255,.10)'); dc.setAttribute('stroke-dasharray','1 7'); svg.appendChild(dc);
+});
+svg.appendChild(hole);
+$('#tunnel').appendChild(svg);
+
+/* ---------- model.log content ---------- */
+const LOG = {
+ index:`<c>....................</c>
+<c>...</c><f>■■</f><c>..</c><f>■■■■■■■■■</f><c>...</c>
+<c>....................</c>
+<c>.....</c><f>■■■■■■■■</f><c>.....</c>
+<c>...</c><f>■■■</f><c>............</c>
+<c>...</c><f>■■</f><c>...</c><f>■■■■■■■■</f><c>...</c>
+<c>....................</c>
+
+<k>hello</k>(you) {
+  <s>this.is</s>
+  nexnbridge.<k>website</k>();
+  <k>print</k>(<s>'환영합니다'</s>);
+}`,
+ issue:`
+<c>// THE_ISSUE</c>
+<r>while</r> (ai.<k>answer</k>())
+{
+  definition
+    .<k>differs_by_team</k>();
+  rule
+    .<k>not_in_document</k>();
+}
+<r>if</r> (poc.accuracy == <n>"high"</n>) {
+  ops.<k>ready</k>(); <c>// false</c>
+}`,
+ case:`
+<c>// CASE · supply_priority</c>
+<k>data</k> {
+  order.A = <n>80</n>; order.B = <n>120</n>;
+  line.L1 = <n>8</n>h;
+}
+<k>semantic</k> {
+  margin_per_h.A = <n>80</n>만;
+  margin_per_h.B = <n>56</n>만;
+}
+<k>ontology</k> {
+  고객 → 계약 : A.min = <n>60</n>;
+  A ↔ B : <s>same_line</s>;
+}
+<k>decide</k>() {
+  plan_2 = <n>576</n>만; <c>// +8만</c>
+}`,
+ method:`
+<c>// METHOD</c>
+<f>define</f>()
+{
+  기준
+    .with(현업);
+}
+<f>connect</f>()
+{
+  ontology
+    .link(주문, 계약, 라인);
+}
+<f>verify</f>()
+{
+  eval
+    .on(실제_사례);
+}`,
+ platform:`
+<c>// SHARED_KNOWLEDGE</c>
+<r>class</r> Foundation
+{
+  metrics = 공통_지표;
+  rules = 업무_규칙;
+  agents = [영업, 공급,
+            경영관리];
+}`,
+ people:`
+<c>// PEOPLE</c>
+consultant
+  .<k>define</k>(problem)
+  .<k>build</k>(solution);
+
+<k>contact</k>() {
+  <k>print</k>(<s>'추진 중인 과제'</s>);
+}`
+};
+const logEl = $('#logScroll'); let ln = 1;
+Object.entries(LOG).forEach(([k,v]) => {
+  const b = document.createElement('div'); b.className='blk'; b.dataset.k=k;
+  b.innerHTML = v.split('\n').map((line,i) => {
+    const h = line.replace(/<(\w)>/g,'<span class="$1">').replace(/<\/(\w)>/g,'</span>');
+    return `<div class="ln" style="animation-delay:${i*40}ms"><b>${String(ln++).padStart(3,'0')}</b><span>${h||' '}</span></div>`;
+  }).join('');
+  logEl.appendChild(b);
+});
+const openLog = k => {
+  const order = Object.keys(LOG), idx = order.indexOf(k);
+  $$('.blk').forEach(b => { if (order.indexOf(b.dataset.k) <= idx) b.classList.add('on'); });
+  const over = logEl.scrollHeight - logEl.clientHeight; logEl.scrollTop = over > 0 ? over : 0;
+};
+
+/* ---------- tabs ---------- */
+const secs = $$('[data-s]').filter(e => e.tagName !== 'A');
+let cur = '';
+function activeSection(){
+  let k = 'index';
+  secs.forEach(s => { const r = s.getBoundingClientRect(); if (r.top < innerHeight*0.5) k = s.dataset.s; });
+  if (k !== cur){
+    cur = k; const order = Object.keys(LOG), idx = order.indexOf(k);
+    $$('#tabs a').forEach(a => { const i = order.indexOf(a.dataset.s); a.classList.toggle('on', a.dataset.s===k); a.classList.toggle('seen', i<idx); });
+    openLog(k);
+  }
+}
+
+/* ---------- letter grid typing ---------- */
+const cells = $$('.lgrid .cell'); let typed = false;
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting && !typed){ typed = true; cells.forEach((c,i) => setTimeout(() => c.classList.add('on'), reduce?0:i*70)); }
+}),{threshold:.35});
+io.observe($('#lgrid'));
+
+/* ---------- counters ---------- */
+const fmt = n => n.toLocaleString('ko-KR');
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting || e.target.dataset.done) return; e.target.dataset.done = 1;
+  const el = e.target, to = +el.dataset.count, pre = el.dataset.pre||'', suf = el.dataset.suf||'';
+  if (reduce){ el.innerHTML = pre+fmt(to)+(suf?`<u>${suf}</u>`:''); return; }
+  const t0 = performance.now(), d = 1100;
+  const step = t => { const k = clamp((t-t0)/d), v = Math.round(to*(1-Math.pow(1-k,3))); el.innerHTML = pre+fmt(v)+(suf?`<u>${suf}</u>`:''); if (k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}),{threshold:.6});
+$$('[data-count]').forEach(e => cio.observe(e));
+
+/* ---------- pixel blobs ---------- */
+const tones = {blue:['#1d4e86','#2d6db3','#5CC8FF','#123a66','#0f2a4a'], red:['#5a1424','#a3122a','#e0283e','#2a1220','#ffffff'], teal:['#0f4652','#1b6f7d','#2aa4b0','#0d2f3a','#123c48']};
+$$('.pix').forEach(p => { const t = tones[p.dataset.tone]; let h='';
+  for (let i=0;i<120;i++){ const r = Math.random(); h += `<i style="background:${r<.55?'transparent':t[Math.floor(Math.random()*t.length)]};opacity:${(.35+Math.random()*.65).toFixed(2)}"></i>`; }
+  p.innerHTML = h; });
+
+/* ---------- vertical bars + perspective ---------- */
+$('#barsV').innerHTML = Array.from({length:22},(_,i)=>`<i style="opacity:${(.25+((i*37)%10)/14).toFixed(2)}"></i>`).join('');
+(() => { const s = $('#persp'); const W=1000,H=1000; s.setAttribute('viewBox',`0 0 ${W} ${H}`); let h='';
+  const vx=W/2, vy=H*0.47, ix=W*0.3, iy=H*0.3, iw=W*0.4, ih=H*0.34;
+  for (let k=0;k<=10;k++){ const x = k/10; h+=`<line x1="${x*W}" y1="0" x2="${ix+x*iw}" y2="${iy}"/><line x1="${x*W}" y1="${H}" x2="${ix+x*iw}" y2="${iy+ih}"/>`; }
+  for (let k=0;k<=8;k++){ const y=k/8; h+=`<line x1="0" y1="${y*H}" x2="${ix}" y2="${iy+y*ih}"/><line x1="${W}" y1="${y*H}" x2="${ix+iw}" y2="${iy+y*ih}"/>`; }
+  for (let k=1;k<5;k++){ const t=k/5; const x0=lerp(0,ix,t), y0=lerp(0,iy,t), x1=lerp(W,ix+iw,t), y1=lerp(H,iy+ih,t); h+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="none"/>`; }
+  h+=`<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="none"/>`;
+  s.innerHTML = `<g stroke="rgba(10,26,46,.22)" stroke-width="1" vector-effect="non-scaling-stroke">${h}</g>`; })();
+
+/* ---------- scroll-driven ---------- */
+const hero = $('#index'), tunnel = $('#tunnel'), art = $('#art'), reveal = $('#reveal'), heroCopy = $('#heroCopy'), hint = $('#hint');
+const rvs = $$('.reveal .rv');
+const stmts = $$('.stmt');
+const lineCard = $('#lineCard'), barA = $('#barA'), barB = $('#barB'), lineNum = $('#lineNum'), planLbl = $('#planLbl'), shipLbl = $('#shipLbl');
+const typer = $('#typer');
+
+function frame(){
+  const vh = innerHeight;
+  /* hero dive */
+  const hr = hero.getBoundingClientRect();
+  const p = clamp(-hr.top / (hero.offsetHeight - vh));
+  const stage = art.parentElement.getBoundingClientRect();
+  const a1 = clamp(p/0.18);                 // art expands to full stage
+  const a2 = clamp((p-0.12)/0.56);          // dive
+  const a3 = clamp((p-0.66)/0.16);          // statement in
+  art.style.top = lerp(250,0,a1)+'px';
+  heroCopy.style.opacity = 1-a1*1.3; heroCopy.style.transform = `translateY(${-a1*40}px)`;
+  hint.style.opacity = 1-a1*2;
+  const sc = reduce ? 1 : Math.exp(a2*Math.log(58));
+  tunnel.style.transform = `scale(${sc}) rotate(${a2*50}deg)`;
+  tunnel.style.opacity = 1 - clamp((a2-0.82)/0.18);
+  // hole radius on screen = 34*sc*(tunnel display scale)
+  const tw = tunnel.getBoundingClientRect().width / Math.max(sc,0.0001);
+  const holeR = 34 * (tw/1400) * sc;
+  const ar = art.getBoundingClientRect();
+  const cx = ar.left + ar.width/2 - stage.left, cy = ar.top + ar.height/2 - stage.top;
+  reveal.style.clipPath = (a2>=0.97||reduce&&p>0.2) ? 'none' : `circle(${holeR}px at ${cx}px ${cy}px)`;
+  rvs.forEach((e,i) => { const k = clamp(a3*1.4 - i*.3); e.style.opacity = k; e.style.transform = `translateY(${(1-k)*16}px)`; });
+
+  /* statements */
+  stmts.forEach(s => {
+    const r = s.getBoundingClientRect(); const q = clamp(-r.top/(s.offsetHeight - vh));
+    const g = s.querySelector('.glow'), b = s.querySelector('.big');
+    g.style.top = lerp(15,85,q)+'%'; b.style.transform = `scale(${lerp(1.04,0.98,q)})`;
+    s.querySelector('.pin').style.opacity = clamp(Math.min(0.25+q*5, (1-q)*5));
+  });
+
+  /* line card: plan 1 -> plan 2 */
+  const lr = lineCard.getBoundingClientRect();
+  const lq = reduce ? 1 : clamp((vh*0.85 - lr.top)/(vh*0.55));
+  const ah = lerp(4,6,lq), bh = lerp(3,1,lq);
+  barA.style.flex = ah; barB.style.flex = bh;
+  barA.textContent = 'A '+ah.toFixed(1).replace('.0','')+'h'; barB.textContent = bh>0.6 ? 'B '+bh.toFixed(1).replace('.0','')+'h' : '';
+  lineNum.innerHTML = Math.round(lerp(568,576,lq))+'<u>만</u>';
+  shipLbl.textContent = `A ${Math.round(lerp(60,80,lq))} · B ${Math.round(lerp(80,40,lq))}`;
+  planLbl.textContent = lq>0.5 ? '안 2 · A 80개 모두 보내기' : '안 1 · A 60개만 보내기';
+
+  /* typer */
+  const gr = $('#lgrid').getBoundingClientRect();
+  typer.textContent = '▌ ' + ['order.check()','contract.min(A) = 60','line.L1 = 8h','compare(plan_1, plan_2)'][Math.floor(clamp((vh-gr.top)/(gr.height+vh))*3.99)];
+
+  activeSection();
+}
+let tick = false;
+addEventListener('scroll', () => { if (!tick){ tick = true; requestAnimationFrame(() => { frame(); tick = false; }); } }, {passive:true});
+addEventListener('resize', frame);
+frame();
+})();
+</script>
+</body>
+</html>

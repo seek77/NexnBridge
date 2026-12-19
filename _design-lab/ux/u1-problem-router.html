@@ -1,0 +1,289 @@
+<!--
+  Design Lab · UX 예시 U1 — 과제 중심 서비스 찾기 (problem-first service router)
+  Skills applied:
+   - ui-ux-pro-max (ux domain)
+     1. "Deep Linking" (Navigation): 선택 상태를 URL hash(#s=...)에 반영해 공유·북마크 가능. history.replaceState로 뒤로가기 기록은 오염시키지 않음.
+     2. "Keyboard Navigation" + "Focus States" (Accessibility/Interaction): 네이티브 radio 그룹(fieldset/legend) — Tab 1회로 그룹 진입, 화살표로 이동, 모든 컨트롤에 보이는 focus ring.
+     3. "Compact Control Semantics": 클릭 가능한 div 대신 실제 input[type=radio] + label 사용, 선택 상태를 시각·의미 모두에 노출.
+     4. "Contextual Live Badge Updates": 결과가 바뀌면 role="status" 한 곳에서 "선택한 과제 → 권장 시작점" 문장 하나만 알림, 포커스는 옮기지 않음.
+     5. "Reduced Motion" + "Color Only": 결과 전환 페이드는 prefers-reduced-motion에서 제거, 선택 상태는 색 외에 체크 표시·굵기·테두리로도 구분.
+   - impeccable clarify.md: 라벨은 고객의 언어(상황)로, 결과는 "무엇을 먼저 하는지"를 동사로. "모르겠음" 선택지로 막다른 길 제거.
+   - impeccable critique-rubric.md: 선택지 7개 → 한 번에 한 결정(Single focus), 결과는 선택 바로 옆(Context Switch 방지).
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U1 · 어떤 과제를 가지고 계신가요? | Design Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--navy:#00338D;--navy2:#001F5B;--navy3:#0A2463;--navylight:#E8EDF5;--accent2:#0077C8;--accent3:#00A3E0;--gold:#C69214;--red:#C8102E;--green:#0B8A5A;--bg:#fff;--bg2:#F4F6FA;--bg3:#E8EDF5;--text:#1E293B;--text2:#475569;--text3:#5B6B8C;--line:#D5DCE8;--focus:#0077C8}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.6;font-size:16px;word-break:keep-all}
+a{color:var(--navy)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
+.lab-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem clamp(1rem,4vw,3rem);background:var(--navy2);color:#fff;font-size:.8rem}
+.lab-bar a{color:#fff}
+.lab-bar a:focus-visible{outline-color:#fff}
+.brand{padding:1.1rem clamp(1rem,4vw,3rem);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem}
+.logo{font-family:'DM Sans',sans-serif;font-weight:700;font-size:1.25rem;color:var(--navy);text-decoration:none;letter-spacing:-.01em}
+.logo span{font-weight:300;color:var(--accent2)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(1rem,4vw,3rem)}
+header.intro{padding:clamp(2rem,5vw,3.5rem) 0 1.5rem}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.08em;color:var(--accent2);text-transform:uppercase}
+h1{font-size:clamp(1.6rem,3.2vw,2.3rem);line-height:1.3;color:var(--navy2);margin:.5rem 0 .7rem;letter-spacing:-.02em}
+.lead{color:var(--text2);max-width:40rem}
+.router{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.25rem,3vw,2.5rem);align-items:start;padding-bottom:3rem}
+fieldset{border:0;min-width:0}
+legend{font-size:1rem;font-weight:700;color:var(--navy2);margin-bottom:.3rem}
+.legend-help{font-size:.85rem;color:var(--text3);margin-bottom:.9rem}
+.opts{display:grid;gap:.5rem}
+.opt{position:relative;display:flex;align-items:flex-start;gap:.75rem;padding:.85rem 1rem;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease;min-height:48px}
+.opt:hover{border-color:var(--accent2)}
+.opt input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin-top:.15rem;border:2px solid #7C8DB5;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer}
+.opt input::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--navy);transform:scale(0);transition:transform .15s ease}
+.opt input:checked{border-color:var(--navy)}
+.opt input:checked::after{transform:scale(1)}
+.opt input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.opt:has(input:focus-visible){box-shadow:0 0 0 3px rgba(0,119,200,.25)}
+.opt:has(input:checked){border-color:var(--navy);background:var(--navylight);box-shadow:inset 3px 0 0 var(--navy)}
+.opt-t{display:block;font-weight:600;color:var(--text);line-height:1.45}
+.opt:has(input:checked) .opt-t{color:var(--navy2);font-weight:700}
+.opt-s{display:block;font-size:.82rem;color:var(--text3);margin-top:.15rem}
+.result-col{position:sticky;top:1rem}
+#results:focus{outline:none}
+.result-head{font-size:.78rem;font-weight:700;letter-spacing:.06em;color:var(--text3);margin-bottom:.6rem}
+.result{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:clamp(1.25rem,3vw,2rem)}
+.result + .result{margin-top:1rem}
+.js .result{display:none}
+.js .result.is-on{display:block;animation:rin .22s ease-out}
+.js .result-empty{display:block}
+.result-empty{display:none;color:var(--text2)}
+@keyframes rin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.r-sit{font-size:.85rem;color:var(--text3);margin-bottom:.4rem}
+.r-sit strong{color:var(--text2)}
+.r-title{font-size:clamp(1.2rem,2.2vw,1.5rem);color:var(--navy2);line-height:1.35;letter-spacing:-.01em}
+.r-why{color:var(--text2);margin:.5rem 0 1.2rem;font-size:.95rem}
+.r-label{font-size:.8rem;font-weight:700;color:var(--navy);margin-bottom:.5rem}
+.steps{list-style:none;counter-reset:s;display:grid;gap:.45rem;margin-bottom:1.3rem}
+.steps li{counter-increment:s;display:grid;grid-template-columns:1.7rem 1fr;gap:.5rem;align-items:start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:.6rem .75rem;font-size:.92rem}
+.steps li::before{content:counter(s);font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:500;color:#fff;background:var(--navy);border-radius:50%;width:1.45rem;height:1.45rem;display:grid;place-items:center;margin-top:.05rem}
+.svc{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}
+.svc a{display:inline-flex;align-items:center;gap:.35rem;min-height:40px;padding:.45rem .8rem;border:1px solid var(--navy);border-radius:999px;font-size:.86rem;font-weight:600;text-decoration:none;background:#fff;transition:background-color .15s ease}
+.svc a:hover{background:var(--navylight)}
+.svc .tag{font-size:.7rem;font-weight:700;color:var(--text3);border:1px solid var(--line);border-radius:4px;padding:0 .3rem}
+.cta{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:.6rem 1.15rem;border-radius:8px;font-weight:700;font-size:.92rem;text-decoration:none;transition:background-color .15s ease}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy2)}
+.btn-link{color:var(--navy);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.note{font-size:.8rem;color:var(--text3);margin-top:1rem}
+.copy-row{display:flex;align-items:center;gap:.6rem;margin-top:.8rem;font-size:.82rem;color:var(--text3)}
+.copy-row button{font:inherit;font-weight:600;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:6px;min-height:36px;padding:.3rem .7rem;cursor:pointer}
+.jump{display:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ux-check{border-top:1px solid var(--line);background:var(--bg2);padding:2.5rem 0 3rem}
+.ux-check h2{font-size:1.05rem;color:var(--navy2);margin-bottom:.8rem}
+.ux-check ul{display:grid;gap:.45rem;padding-left:1.1rem;color:var(--text2);font-size:.88rem;max-width:56rem}
+.ux-check code{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 .3rem}
+@media (max-width:860px){
+  .router{grid-template-columns:1fr}
+  .result-col{position:static}
+  .jump:not([hidden]){display:inline-flex;align-items:center;min-height:44px;margin-top:.75rem;font-weight:700;color:var(--navy);text-underline-offset:3px}
+}
+@media (prefers-reduced-motion:reduce){
+  .js .result.is-on{animation:none}
+  .opt,.opt input::after,.svc a,.btn{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="lab-bar"><span>Design Lab 예시 · 실제 사이트 미반영</span><a href="../index.html">← Design Lab 목록</a></div>
+<div class="brand"><a class="logo" href="https://nexenbridge.com/ko/">Nex <span>&amp;</span> Bridge</a></div>
+
+<main class="wrap">
+  <header class="intro">
+    <p class="eyebrow">서비스 찾기</p>
+    <h1>어떤 과제를 가지고 계신가요?</h1>
+    <p class="lead">지금 상황에 가장 가까운 것을 하나 고르세요. 맞는 서비스와 저희가 처음에 확인할 내용을 바로 보여드립니다. 모든 서비스를 한꺼번에 도입할 필요는 없습니다.</p>
+  </header>
+
+  <div class="router">
+    <form id="router" onsubmit="return false">
+      <fieldset>
+        <legend>지금 가장 가까운 상황</legend>
+        <p class="legend-help" id="legend-help">하나만 고를 수 있습니다. 키보드는 화살표 키로 이동합니다.</p>
+        <div class="opts" aria-describedby="legend-help">
+          <label class="opt"><input type="radio" name="sit" value="ai-direction" aria-controls="results"><span><span class="opt-t">AI를 어디에 먼저 적용할지 정하지 못했다</span><span class="opt-s">도입 방향·우선순위·플랫폼 선택</span></span></label>
+          <label class="opt"><input type="radio" name="sit" value="terms" aria-controls="results"><span><span class="opt-t">같은 지표·용어를 부서마다 다르게 쓴다</span><span class="opt-s">계산 기준·판단 조건이 문서와 사람에 흩어짐</span></span></label>
+          <label class="opt"><input type="radio" name="sit" value="sap" aria-controls="results"><span><span class="opt-t">SAP 데이터를 분석에 쓰기 어렵다</span><span class="opt-s">ECC·S/4HANA·BW 구조와 이력, 이관</span></span></label>
+          <label class="opt"><input type="radio" name="sit" value="supply" aria-controls="results"><span><span class="opt-t">공급이 부족할 때 어느 주문을 먼저 채울지 판단하기 어렵다</span><span class="opt-s">공급 우선순위·생산 배정·시나리오 비교</span></span></label>
+          <label class="opt"><input type="radio" name="sit" value="profit" aria-controls="results"><span><span class="opt-t">수익성이 왜 변했는지 원인을 찾기 어렵다</span><span class="opt-s">제품·고객·채널별 수익성, Cost-to-Serve</span></span></label>
+          <label class="opt"><input type="radio" name="sit" value="agentops" aria-controls="results"><span><span class="opt-t">운영 중인 AI Agent를 누가 어떻게 관리할지 불분명하다</span><span class="opt-s">평가·권한·변경·중단 책임</span></span></label>
+          <label class="opt"><input type="radio" name="sit" value="unsure" aria-controls="results"><span><span class="opt-t">아직 잘 모르겠다</span><span class="opt-s">상황만 알려주시면 함께 정리합니다</span></span></label>
+        </div>
+      </fieldset>
+      <a class="jump" id="jump" href="#results" hidden>선택한 결과 보기 ↓</a>
+    </form>
+
+    <section class="result-col" aria-labelledby="result-h">
+      <h2 class="result-head" id="result-h">권장 시작점</h2>
+      <p class="sr-only" role="status" aria-atomic="true" id="announce"></p>
+      <div id="results" tabindex="-1">
+        <p class="result result-empty" id="r-empty">왼쪽에서 상황을 고르면 여기에 맞는 서비스와 처음 확인할 내용이 나타납니다.</p>
+
+        <article class="result" id="r-ai-direction" data-sit="ai-direction" aria-labelledby="t-ai">
+          <p class="r-sit">선택한 상황: <strong>AI를 어디에 먼저 적용할지 정하지 못했다</strong></p>
+          <h3 class="r-title" id="t-ai">AI 전략·아키텍처</h3>
+          <p class="r-why">사업 목표와 현업 과제를 검토해 AI 적용 우선순위를 정하고, 지식·데이터·시스템 환경에 맞는 목표 구조와 구축 로드맵을 세웁니다.</p>
+          <p class="r-label">처음에 함께 확인할 내용</p>
+          <ol class="steps"><li>우선 적용할 업무 후보와 기대 결과</li><li>지금의 지식·데이터·시스템 현황</li><li>보안·운영 조건과 플랫폼 비교 범위</li></ol>
+          <p class="r-label">관련 서비스</p>
+          <div class="svc"><a href="https://nexenbridge.com/ko/services/platform-assessment.html">AI 전략·아키텍처 →</a></div>
+          <div class="cta"><a class="btn btn-navy" href="u2-contact-flow.html?pkg=platform-assessment">이 과제로 문의하기</a></div>
+        </article>
+
+        <article class="result" id="r-terms" data-sit="terms" aria-labelledby="t-terms">
+          <p class="r-sit">선택한 상황: <strong>같은 지표·용어를 부서마다 다르게 쓴다</strong></p>
+          <h3 class="r-title" id="t-terms">Enterprise Knowledge Engineering</h3>
+          <p class="r-why">업무 개념과 관계, 계산 기준, 판단 조건과 예외를 정의하고, AI와 업무 시스템이 같은 기준을 조회·적용하도록 구현합니다.</p>
+          <p class="r-label">처음에 함께 확인할 내용</p>
+          <ol class="steps"><li>먼저 정리할 질문과 지표</li><li>지금 있는 자료와 참여할 담당자</li><li>우선 확인할 계산 기준과 예외</li></ol>
+          <p class="r-label">관련 서비스</p>
+          <div class="svc"><a href="https://nexenbridge.com/ko/services/knowledge.html">Enterprise Knowledge Engineering →</a><a href="https://nexenbridge.com/ko/services/snowflake/data-foundation.html"><span class="tag">함께 검토</span>AI-Ready Data Foundation →</a></div>
+          <div class="cta"><a class="btn btn-navy" href="u2-contact-flow.html?pkg=knowledge">이 과제로 문의하기</a></div>
+        </article>
+
+        <article class="result" id="r-sap" data-sit="sap" aria-labelledby="t-sap">
+          <p class="r-sit">선택한 상황: <strong>SAP 데이터를 분석에 쓰기 어렵다</strong></p>
+          <h3 class="r-title" id="t-sap">데이터 플랫폼·엔지니어링 <span style="font-weight:500;color:var(--text2)">· SAP to Snowflake Migration</span></h3>
+          <p class="r-why">SAP의 업무 의미, 이력과 계산 기준을 검토해 데이터를 분석·AI 활용 목적에 맞게 이관하고 검증합니다.</p>
+          <p class="r-label">처음에 함께 확인할 내용</p>
+          <ol class="steps"><li>ECC·S/4HANA·BW의 데이터 구조와 이력</li><li>인터페이스와 배치 현황</li><li>전환 대상, 이력 범위, 검증 기준</li></ol>
+          <p class="r-label">관련 서비스</p>
+          <div class="svc"><a href="https://nexenbridge.com/ko/services/snowflake/sap-migration.html">SAP to Snowflake Migration →</a><a href="https://nexenbridge.com/ko/services/data-platform.html"><span class="tag">상위 서비스</span>데이터 플랫폼·엔지니어링 →</a></div>
+          <div class="cta"><a class="btn btn-navy" href="u2-contact-flow.html?pkg=sap-migration">이 과제로 문의하기</a></div>
+        </article>
+
+        <article class="result" id="r-supply" data-sit="supply" aria-labelledby="t-supply">
+          <p class="r-sit">선택한 상황: <strong>공급이 부족할 때 어느 주문을 먼저 채울지 판단하기 어렵다</strong></p>
+          <h3 class="r-title" id="t-supply">Agentic Analytics &amp; Applications <span style="font-weight:500;color:var(--text2)">· SCM Applications</span></h3>
+          <p class="r-why">계약·출시 계획 같은 판단 기준을 생산·재고 데이터와 연결하고, 공급안별 손익을 비교하는 Agent와 업무 화면을 구현합니다.</p>
+          <p class="r-label">처음에 함께 확인할 내용</p>
+          <ol class="steps"><li>적용할 계획 업무와 판단 시점</li><li>Agent와 담당자의 역할 구분</li><li>필요한 입력 자료와 우선 검증할 조건</li></ol>
+          <p class="r-label">관련 서비스</p>
+          <div class="svc"><a href="https://nexenbridge.com/ko/services/solution.html">Agentic Analytics &amp; Applications →</a><a href="https://nexenbridge.com/ko/solutions/scm.html"><span class="tag">Application</span>SCM Applications →</a><a href="https://nexenbridge.com/ko/solutions/supply-priority-case.html"><span class="tag">가상 사례</span>공급 우선순위 사례 →</a></div>
+          <div class="cta"><a class="btn btn-navy" href="u2-contact-flow.html?pkg=scm">이 과제로 문의하기</a></div>
+        </article>
+
+        <article class="result" id="r-profit" data-sit="profit" aria-labelledby="t-profit">
+          <p class="r-sit">선택한 상황: <strong>수익성이 왜 변했는지 원인을 찾기 어렵다</strong></p>
+          <h3 class="r-title" id="t-profit">Profitability &amp; Portfolio Analytics</h3>
+          <p class="r-why">매출·원가 중심의 손익에 Cost-to-Serve, 재고 부담, 운영 복잡도를 더해 제품·고객·채널별 원인과 대안을 비교합니다.</p>
+          <p class="r-label">처음에 함께 확인할 내용</p>
+          <ol class="steps"><li>수익성을 보는 단위(제품·SKU·고객·채널)</li><li>지금 쓰는 손익 계산 기준과 원가 항목</li><li>비교하고 싶은 의사결정(유지·개선·축소·중단)</li></ol>
+          <p class="r-label">관련 서비스</p>
+          <div class="svc"><a href="https://nexenbridge.com/ko/solutions/profitability.html"><span class="tag">Application</span>Profitability &amp; Portfolio Analytics →</a><a href="https://nexenbridge.com/ko/services/solution.html">Agentic Analytics &amp; Applications →</a></div>
+          <div class="cta"><a class="btn btn-navy" href="u2-contact-flow.html?pkg=profitability">이 과제로 문의하기</a></div>
+        </article>
+
+        <article class="result" id="r-agentops" data-sit="agentops" aria-labelledby="t-agentops">
+          <p class="r-sit">선택한 상황: <strong>운영 중인 AI Agent를 누가 어떻게 관리할지 불분명하다</strong></p>
+          <h3 class="r-title" id="t-agentops">AgentOps &amp; Managed Operations</h3>
+          <p class="r-why">배포 전 평가와 승인 기준을 정하고, 운영 중 품질·권한·비용·장애·변경을 관리하는 체계를 만듭니다.</p>
+          <p class="r-label">처음에 함께 확인할 내용</p>
+          <ol class="steps"><li>운영 중인 Agent와 남아 있는 실행 기록</li><li>지금의 평가 기준</li><li>변경·중단 책임과 필요한 지원 범위</li></ol>
+          <p class="r-label">관련 서비스</p>
+          <div class="svc"><a href="https://nexenbridge.com/ko/services/agentops.html">AgentOps &amp; Managed Operations →</a></div>
+          <div class="cta"><a class="btn btn-navy" href="u2-contact-flow.html?pkg=agentops">이 과제로 문의하기</a></div>
+        </article>
+
+        <article class="result" id="r-unsure" data-sit="unsure" aria-labelledby="t-unsure">
+          <p class="r-sit">선택한 상황: <strong>아직 잘 모르겠다</strong></p>
+          <h3 class="r-title" id="t-unsure">상황부터 함께 정리합니다</h3>
+          <p class="r-why">검토 중인 업무와 데이터 환경, 기대 효과를 알려주시면 우선 확인할 범위와 필요한 서비스를 정리해 드립니다.</p>
+          <p class="r-label">알려주시면 도움이 되는 내용</p>
+          <ol class="steps"><li>지금 가장 시간이 많이 드는 판단이나 보고</li><li>사용 중인 주요 시스템(예: SAP, Snowflake)</li><li>바뀌었으면 하는 결과</li></ol>
+          <div class="svc"><a href="https://nexenbridge.com/ko/services/">서비스 전체 보기 →</a></div>
+          <div class="cta"><a class="btn btn-navy" href="u2-contact-flow.html">상황 알려주기</a></div>
+        </article>
+      </div>
+      <div class="copy-row" id="share" hidden><span id="share-label">이 결과의 링크</span><button type="button" id="copy" aria-describedby="share-label">링크 복사</button><span role="status" id="copy-msg"></span></div>
+      <p class="note">기간과 비용은 업무 범위와 데이터 상태를 확인한 뒤 안내합니다.</p>
+    </section>
+  </div>
+</main>
+
+<section class="ux-check" aria-labelledby="ux-h">
+  <div class="wrap">
+    <h2 id="ux-h">UX 체크 — 이 예시에 적용한 규칙</h2>
+    <ul>
+      <li><code>Deep Linking</code> (ui-ux-pro-max · Navigation): 선택하면 주소가 <code>#s=sap</code>처럼 바뀌어 공유·북마크됩니다. <code>replaceState</code>로 뒤로가기는 이전 페이지로 그대로 돌아갑니다(<code>Predictable back</code>).</li>
+      <li><code>Compact Control Semantics</code> · <code>Keyboard Navigation</code>: 선택지는 실제 radio 그룹(fieldset·legend)입니다. Tab 한 번으로 그룹에 들어가고 화살표로 바꿉니다.</li>
+      <li><code>Focus States</code>: radio, 서비스 링크, 버튼 모두 2px 파란 focus ring을 씁니다.</li>
+      <li><code>Contextual Live Badge Updates</code>: 결과가 바뀌면 화면낭독기에 "선택한 상황 → 권장 시작점" 한 문장만 알리고, 포커스는 옮기지 않습니다.</li>
+      <li><code>Color Only</code>: 선택 상태는 색 외에 채워진 radio 점·왼쪽 막대·굵은 글씨로도 구분합니다.</li>
+      <li><code>Reduced Motion</code>: 결과 전환의 짧은 페이드(transform·opacity)는 동작 줄이기 설정에서 꺼집니다. JavaScript가 없으면 모든 결과가 목록으로 보입니다.</li>
+      <li>impeccable <code>clarify</code>: 선택지는 서비스 이름이 아니라 고객이 겪는 상황으로 썼고, "아직 잘 모르겠다"로 막다른 길을 없앴습니다. 기간·비용·성과 수치는 만들지 않았습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+(function(){
+  'use strict';
+  document.documentElement.classList.add('js');
+  var form = document.getElementById('router');
+  var radios = form.querySelectorAll('input[name="sit"]');
+  var results = document.querySelectorAll('.result[data-sit]');
+  var empty = document.getElementById('r-empty');
+  var announce = document.getElementById('announce');
+  var share = document.getElementById('share');
+  var copyBtn = document.getElementById('copy');
+  var copyMsg = document.getElementById('copy-msg');
+
+  function readHash(){
+    var m = /(?:^|[#&])s=([a-z-]+)/.exec(location.hash);
+    return m ? m[1] : null;
+  }
+  function show(key, opts){
+    var found = null;
+    results.forEach(function(r){
+      var on = r.getAttribute('data-sit') === key;
+      r.classList.toggle('is-on', on);
+      if (on) found = r;
+    });
+    empty.style.display = found ? 'none' : '';
+    share.hidden = !found;
+    document.getElementById('jump').hidden = !found;
+    copyMsg.textContent = '';
+    if (!found) return;
+    radios.forEach(function(r){ r.checked = (r.value === key); });
+    if (opts && opts.updateUrl) history.replaceState(null, '', '#s=' + key);
+    if (opts && opts.announce){
+      var title = found.querySelector('.r-title').textContent.replace(/\s+/g,' ').trim();
+      announce.textContent = '권장 시작점: ' + title;
+    }
+  }
+  form.addEventListener('change', function(e){
+    if (e.target.name === 'sit') show(e.target.value, {updateUrl:true, announce:true});
+  });
+  window.addEventListener('hashchange', function(){ var k = readHash(); if (k) show(k, {announce:true}); });
+  copyBtn.addEventListener('click', function(){
+    var url = location.href;
+    var done = function(){ copyMsg.textContent = '복사했습니다'; };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done, function(){ copyMsg.textContent = '주소창의 링크를 복사해 주세요'; });
+    } else { copyMsg.textContent = '주소창의 링크를 복사해 주세요'; }
+  });
+  var initial = readHash();
+  if (initial) show(initial, {announce:false});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!--
+  Design Lab · Motion 03 — Decision / Control Loop + 사이트 공통 마이크로 인터랙션
+
+  Skills applied
+  - gsap-core / gsap-timeline / gsap-scrolltrigger / gsap-performance (GreenSock official)
+  - emil-animate / emil-choreograph (Emil Kowalski)
+
+  Rules followed
+  1. [emil-animate] Frequency gate per element: the loop is a once-per-visit explanation (longer motion allowed);
+     press / hover / underline / menu are tens-of-times-a-day UI, so they stay 120–200ms, ease-out, no bounce.
+  2. [emil-animate] Exact values from the skill tables: press scale(.97); --ease-out cubic-bezier(.23,1,.32,1);
+     menu scales from .96 (never 0) out of its trigger (transform-origin top left), exits faster (120ms) than it enters (160ms);
+     hover motion gated by @media (hover:hover) and (pointer:fine); never `transition: all`.
+  3. [emil-choreograph] Ring draw is cause → effect: each node appears as the stroke reaches it (times derived from the
+     ease, not guessed); menu items do NOT stagger (high-frequency UI); the marker's move between nodes is in-out.
+  4. [gsap-timeline / gsap-core] One repeating loop timeline with labels; clicking a step uses tweenTo(label) on the same
+     timeline, so the marker always travels from where it is; active state is derived from the marker's rotation
+     (svgOrigin), so it survives any interruption. gsap.matchMedia() drops all of it under reduced motion.
+  5. [gsap-scrolltrigger / gsap-performance] The loop only plays while on screen (ScrollTrigger onToggle) and has a pause
+     button (WCAG 2.2.2); only transform, opacity and SVG stroke-dashoffset animate.
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion 03 · Decision Loop와 마이크로 인터랙션 — Nex &amp; Bridge Design Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --navy:#00338D;--navy2:#001F5B;--navy3:#0A2463;--navylight:#E8EDF5;
+  --accent2:#0077C8;--accent3:#00A3E0;--gold:#C69214;
+  --bg:#fff;--bg2:#F4F6FA;--bg3:#E8EDF5;--text:#1E293B;--text2:#475569;--text3:#7C8DB5;
+  --line:#D6DEEA;
+  /* site-wide motion tokens shown in the specimens below */
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease:cubic-bezier(0.25,0.1,0.25,1);
+  --dur-press:120ms;--dur-hover:200ms;--dur-menu-in:160ms;--dur-menu-out:120ms;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Pretendard,"DM Sans",system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.6;word-break:keep-all}
+a{color:var(--navy)}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:3px;border-radius:4px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.en{font-family:"DM Sans",Pretendard,sans-serif}
+
+.lab-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 24px;background:var(--navy2);color:#fff;font-size:13px}
+.lab-bar a{color:#fff;text-decoration:none}
+.lab-bar a:hover{text-decoration:underline}
+.lab-note{opacity:.85}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.head{padding:40px 0 8px}
+.logo{font-family:"DM Sans",sans-serif;font-weight:700;color:var(--navy);font-size:18px}
+.logo span{font-weight:300;color:var(--accent2)}
+.eyebrow{margin:24px 0 6px;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2)}
+h1{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.3;letter-spacing:-.02em;color:var(--navy2)}
+.lede{margin:10px 0 0;color:var(--text2);max-width:660px}
+h2.sec{margin:0 0 4px;font-size:22px;color:var(--navy2);letter-spacing:-.01em}
+.sec-desc{margin:0 0 24px;color:var(--text2)}
+
+/* ---------- loop ---------- */
+.loop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding-top:36px;padding-bottom:56px}
+.ring-wrap{position:relative;max-width:500px;width:100%;justify-self:center}
+.ring-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+.ring-track{fill:none;stroke:var(--bg3);stroke-width:2}
+.ring-draw{fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round}
+.node circle{fill:#fff;stroke:var(--navy);stroke-width:2;transition:fill 200ms ease}
+.node text{font-family:Pretendard,sans-serif;font-size:16px;font-weight:600;fill:var(--text2);transition:fill 200ms ease}
+.node.on circle{fill:var(--navy)}
+.node.on text{fill:var(--navy2)}
+#marker circle{fill:var(--accent2)}
+#marker .halo{fill:none;stroke:var(--accent2);stroke-width:1.5;opacity:.35}
+.center{position:absolute;left:50%;top:54.7%;transform:translate(-50%,-50%);width:46%;text-align:center}
+.center .k{display:block;font-size:12px;color:var(--text2);letter-spacing:.04em}
+.center .now{display:block;font-size:30px;font-weight:700;color:var(--navy2);letter-spacing:-.02em;line-height:1.25;margin-top:2px}
+
+.loop-side .label{font-size:13px;font-weight:600;color:var(--accent2);letter-spacing:.04em;font-family:"DM Sans",sans-serif}
+.loop-side h2{margin:4px 0 6px}
+.steps{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.steps li{border-bottom:1px solid var(--line)}
+.step-btn{display:grid;grid-template-columns:28px 1fr;gap:0 10px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:12px 4px;cursor:pointer;border-radius:6px}
+.step-btn .no{font-size:12px;color:var(--text3);padding-top:3px}
+.step-btn b{font-size:16px;color:var(--text);font-weight:600}
+.step-btn span.d{grid-column:2;font-size:14px;color:var(--text2)}
+.step-btn[aria-current="step"] b,.step-btn[aria-current="step"] .no{color:var(--navy)}
+.step-btn[aria-current="step"]{box-shadow:inset 3px 0 0 var(--navy);padding-left:12px}
+.loop-ctrl{display:none;align-items:center;gap:12px;margin-top:16px;font-size:13px;color:var(--text2)}
+.js .loop-ctrl{display:flex}
+
+/* ---------- shared button (press specimen) ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:15px;font-weight:600;border-radius:8px;padding:10px 18px;cursor:pointer;border:1px solid var(--navy);text-decoration:none;
+  transition:transform var(--dur-press) var(--ease-out)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-ghost{background:#fff;color:var(--navy)}
+.btn-sm{font-size:13px;padding:6px 12px;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+
+/* ---------- specimens ---------- */
+.specimens{background:var(--bg2);border-top:1px solid var(--line);padding:56px 0 72px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.spec{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.stage{min-height:200px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:28px;border-bottom:1px solid var(--line);
+  background-image:radial-gradient(#DCE3EE 1px,transparent 1px);background-size:16px 16px}
+.spec-body{padding:18px 20px 20px}
+.spec-body h3{margin:0;font-size:16px;color:var(--navy2)}
+.spec-body .why{margin:2px 0 12px;font-size:14px;color:var(--text2)}
+.spec dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:13px}
+.spec dt{color:var(--text2)}
+.spec dd{margin:0;color:var(--navy3);font-family:"JetBrains Mono",ui-monospace,monospace}
+
+/* card lift */
+.lift{position:relative;display:block;width:260px;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--text);
+  transition:transform var(--dur-hover) var(--ease)}
+.lift::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 10px 24px -8px rgba(0,31,91,.22);opacity:0;pointer-events:none;
+  transition:opacity var(--dur-hover) var(--ease)}
+.lift small{font-size:12px;color:var(--accent2);font-weight:600;font-family:"DM Sans",sans-serif}
+.lift b{display:block;font-size:16px;color:var(--navy2);margin-top:2px}
+.lift span{display:block;font-size:13px;color:var(--text2);margin-top:4px}
+@media (hover:hover) and (pointer:fine){
+  .lift:hover{transform:translateY(-3px)}
+  .lift:hover::after{opacity:1}
+}
+.lift:focus-visible{transform:translateY(-3px)}
+.lift:focus-visible::after{opacity:1}
+
+/* underline reveal */
+.ulink{position:relative;color:var(--navy);text-decoration:none;font-weight:600;font-size:16px;padding-bottom:2px}
+.ulink::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:right center;
+  transition:transform var(--dur-hover) var(--ease-out)}
+@media (hover:hover) and (pointer:fine){ .ulink:hover::after{transform:scaleX(1);transform-origin:left center} }
+.ulink:focus-visible::after{transform:scaleX(1);transform-origin:left center}
+.stage .links{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+
+/* menu from origin */
+.menu-wrap{position:relative;align-self:flex-start;margin-top:4px}
+.menu-btn{font:inherit;font-size:15px;font-weight:600;color:var(--navy2);background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  transition:transform var(--dur-press) var(--ease-out)}
+.menu-btn:active{transform:scale(.97)}
+.menu-btn svg{transition:transform var(--dur-menu-in) var(--ease-out)}
+.menu-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.menu{position:absolute;top:calc(100% + 6px);left:0;z-index:5;min-width:280px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 12px 28px -10px rgba(0,31,91,.28);
+  transform-origin:top left;opacity:0;transform:scale(.96);visibility:hidden;
+  transition:opacity var(--dur-menu-out) var(--ease-out),transform var(--dur-menu-out) var(--ease-out),visibility 0s var(--dur-menu-out)}
+.menu[data-open]{opacity:1;transform:scale(1);visibility:visible;
+  transition:opacity var(--dur-menu-in) var(--ease-out),transform var(--dur-menu-in) var(--ease-out),visibility 0s}
+.menu a{display:block;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--text);text-decoration:none}
+.menu a:hover,.menu a:focus-visible{background:var(--bg2);color:var(--navy2)}
+.menu a:focus-visible{outline-offset:-2px}
+.stage-menu{align-items:flex-start;justify-content:flex-start;min-height:316px}
+.noscript-menu .menu{position:static;opacity:1;transform:none;visibility:visible}
+
+.tokens{margin-top:16px;background:var(--navy2);color:#DCE5F4;border-radius:14px;padding:18px 20px;font-size:13px;overflow-x:auto}
+.tokens b{color:#fff;font-family:Pretendard,sans-serif;font-size:14px;display:block;margin-bottom:6px}
+.tokens pre{margin:0;font-family:"JetBrains Mono",ui-monospace,monospace;line-height:1.7}
+
+@media (max-width:860px){
+  .wrap{padding:0 16px}
+  .lab-bar{padding:10px 16px;font-size:12px}
+  .head{padding:26px 0 0}
+  .loop{grid-template-columns:1fr;gap:20px;padding-top:24px;padding-bottom:44px}
+  .center .now{font-size:24px}
+  .grid{grid-template-columns:1fr}
+  .stage{min-height:170px;padding:22px 16px}
+  .stage-menu{min-height:316px}
+  .lift{width:100%}
+  .menu{min-width:260px}
+  .specimens{padding:40px 0 56px}
+}
+@media (prefers-reduced-motion:reduce){
+  /* fewer, gentler: keep feedback, drop movement */
+  .btn,.menu-btn{transition:opacity var(--dur-press) ease}
+  .btn:active,.menu-btn:active{transform:none;opacity:.85}
+  .lift,.lift:focus-visible{transition:none}
+  @media (hover:hover) and (pointer:fine){ .lift:hover{transform:none} }
+  .lift:focus-visible{transform:none}
+  .ulink::after{transform:none;opacity:0;transition:opacity var(--dur-hover) ease}
+  @media (hover:hover) and (pointer:fine){ .ulink:hover::after{transform:none;opacity:1} }
+  .ulink:focus-visible::after{transform:none;opacity:1}
+  .menu,.menu[data-open]{transform:none}
+  .menu-btn svg{transition:none}
+  .node circle,.node text{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="lab-bar">
+  <a href="../index.html">← Design Lab</a>
+  <span class="lab-note">Design Lab 예시 · 실제 사이트 미반영</span>
+</div>
+
+<header class="wrap head">
+  <div class="logo">Nex <span>&amp;</span> Bridge</div>
+  <p class="eyebrow">Motion 03 · 순환 · 마이크로 인터랙션</p>
+  <h1>판단은 한 번으로 끝나지 않습니다</h1>
+  <p class="lede">관찰에서 지식 개선까지 이어지는 순환을 한 바퀴 그려 보여주고, 사이트 전체에서 같은 타이밍으로 쓰는 작은 반응들을 정리했습니다.</p>
+</header>
+
+<main>
+  <section class="wrap loop" id="loop" aria-labelledby="loop-title">
+    <div class="ring-wrap">
+      <svg viewBox="-64 -8 528 380" aria-hidden="true" id="ring">
+        <path class="ring-track" d="M200,50 A150,150 0 1,1 200,350 A150,150 0 1,1 200,50"/>
+        <path class="ring-draw" id="ringDraw" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" d="M200,50 A150,150 0 1,1 200,350 A150,150 0 1,1 200,50"/>
+        <g class="node on" data-i="0"><circle cx="200" cy="50" r="7"/><text x="200" y="22" text-anchor="middle">관찰</text></g>
+        <g class="node" data-i="1"><circle cx="342.7" cy="153.6" r="7"/><text x="368" y="149" dominant-baseline="middle">판단</text></g>
+        <g class="node" data-i="2"><circle cx="288.2" cy="321.4" r="7"/><text x="302" y="352" dominant-baseline="middle">실행</text></g>
+        <g class="node" data-i="3"><circle cx="111.8" cy="321.4" r="7"/><text x="98" y="352" text-anchor="end" dominant-baseline="middle">검증</text></g>
+        <g class="node" data-i="4"><circle cx="57.3" cy="153.6" r="7"/><text x="32" y="149" text-anchor="end" dominant-baseline="middle">지식 개선</text></g>
+        <g id="marker" style="opacity:0"><circle class="halo" cx="200" cy="50" r="13"/><circle cx="200" cy="50" r="5"/></g>
+      </svg>
+      <div class="center" aria-hidden="true"><span class="k en">Decision / Control Loop</span><span class="now" id="now">관찰</span></div>
+    </div>
+
+    <div class="loop-side">
+      <div class="label">Decision / Control Loop</div>
+      <h2 class="sec" id="loop-title">관찰 → 판단 → 실행 → 검증 → 지식 개선</h2>
+      <p class="sec-desc" style="margin:0">계산과 규칙 처리는 검증된 도구에, 해석과 탐색은 Agent에 맡깁니다.</p>
+      <ol class="steps" id="steps">
+        <li><button class="step-btn" type="button" data-i="0" aria-current="step"><span class="no mono">01</span><b>관찰</b><span class="d">업무 데이터와 실행 결과에서 변화와 예외를 확인합니다.</span></button></li>
+        <li><button class="step-btn" type="button" data-i="1"><span class="no mono">02</span><b>판단</b><span class="d">공유 지식의 지표·규칙을 기준으로 원인을 찾고 대안을 비교합니다.</span></button></li>
+        <li><button class="step-btn" type="button" data-i="2"><span class="no mono">03</span><b>실행</b><span class="d">사전 허용된 작업은 자동 처리하고, 정책이 요구하는 변경은 승인 후 실행합니다.</span></button></li>
+        <li><button class="step-btn" type="button" data-i="3"><span class="no mono">04</span><b>검증</b><span class="d">실행 결과가 기준에 맞는지 확인하고 기록합니다.</span></button></li>
+        <li><button class="step-btn" type="button" data-i="4"><span class="no mono">05</span><b>지식 개선</b><span class="d">결과와 반복 예외는 검토·평가를 거쳐 지식과 운영 기준에 반영합니다.</span></button></li>
+      </ol>
+      <div class="loop-ctrl">
+        <button class="btn btn-ghost btn-sm" type="button" id="playBtn" aria-pressed="false">자동 재생 멈춤</button>
+        <span class="mono" id="loopSpec">이동 900ms · power3.inOut · 머무름 2.4s</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="specimens" aria-labelledby="mi-title">
+    <div class="wrap">
+      <h2 class="sec" id="mi-title">마이크로 인터랙션 표본</h2>
+      <p class="sec-desc">하루에도 여러 번 보는 반응이라 짧고 조용하게 둡니다. 모두 transform·opacity만 움직이고, 모션 줄이기 설정에서는 움직임 없이 색·투명도만 바뀝니다.</p>
+
+      <div class="grid">
+        <article class="spec">
+          <div class="stage">
+            <a class="btn btn-primary" href="#" onclick="return false">과제 상담</a>
+            <button class="btn btn-ghost" type="button">구현 방법 보기</button>
+          </div>
+          <div class="spec-body">
+            <h3>버튼 누름</h3>
+            <p class="why">눌렀다는 것을 바로 알려주는 피드백. 눌러서 확인해 보세요.</p>
+            <dl><dt>속성</dt><dd>transform: scale(.97)</dd><dt>시간</dt><dd>120ms</dd><dt>곡선</dt><dd>cubic-bezier(.23, 1, .32, 1)</dd><dt>모션 줄이기</dt><dd>opacity .85, 크기 변화 없음</dd></dl>
+          </div>
+        </article>
+
+        <article class="spec">
+          <div class="stage">
+            <a class="lift" href="#" onclick="return false"><small>Applications</small><b>Connected Planning</b><span>공급 대안과 그 영향을 함께 비교합니다.</span></a>
+          </div>
+          <div class="spec-body">
+            <h3>카드 호버</h3>
+            <p class="why">누를 수 있는 카드임을 알리는 상태 표시. 마우스 환경에서만 동작합니다.</p>
+            <dl><dt>속성</dt><dd>translateY(-3px) + 그림자 opacity 0→1</dd><dt>시간</dt><dd>200ms</dd><dt>곡선</dt><dd>ease (.25, .1, .25, 1)</dd><dt>조건</dt><dd>(hover: hover) and (pointer: fine)</dd><dt>모션 줄이기</dt><dd>그림자만 표시, 이동 없음</dd></dl>
+          </div>
+        </article>
+
+        <article class="spec">
+          <div class="stage">
+            <div class="links">
+              <a class="ulink" href="#" onclick="return false">전체 설계 원칙 보기 →</a>
+              <a class="ulink" href="#" onclick="return false">수주 검토와 계획 자동화 예시 →</a>
+            </div>
+          </div>
+          <div class="spec-body">
+            <h3>링크 밑줄</h3>
+            <p class="why">왼쪽에서 그어지고, 벗어나면 오른쪽으로 빠집니다. 키보드 포커스에서도 표시됩니다.</p>
+            <dl><dt>속성</dt><dd>::after transform: scaleX(0→1)</dd><dt>원점</dt><dd>들어올 때 left · 나갈 때 right</dd><dt>시간</dt><dd>200ms</dd><dt>곡선</dt><dd>cubic-bezier(.23, 1, .32, 1)</dd><dt>모션 줄이기</dt><dd>밑줄 opacity만 변화</dd></dl>
+          </div>
+        </article>
+
+        <article class="spec">
+          <div class="stage stage-menu" id="menuStage">
+            <div class="menu-wrap">
+              <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="menu">서비스
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5 6 8l4-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <ul class="menu" id="menu" aria-label="서비스">
+                <li><a href="#">AI 전략·아키텍처</a></li>
+                <li><a href="#">Enterprise Knowledge Engineering</a></li>
+                <li><a href="#">데이터 플랫폼·엔지니어링</a></li>
+                <li><a href="#">Agentic Analytics &amp; Applications</a></li>
+                <li><a href="#">AgentOps &amp; Managed Operations</a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="spec-body">
+            <h3>메뉴 열림</h3>
+            <p class="why">버튼에서 자라나듯 열립니다. 항목은 한 번에 나타납니다(순차 등장 없음). Esc로 닫힙니다.</p>
+            <dl><dt>속성</dt><dd>opacity 0→1 · scale(.96→1)</dd><dt>원점</dt><dd>transform-origin: top left (버튼 위치)</dd><dt>시간</dt><dd>열림 160ms · 닫힘 120ms</dd><dt>곡선</dt><dd>cubic-bezier(.23, 1, .32, 1)</dd><dt>모션 줄이기</dt><dd>opacity만 변화</dd></dl>
+          </div>
+        </article>
+      </div>
+
+      <div class="tokens">
+        <b>사이트 공통 모션 토큰</b>
+<pre>--ease-out: cubic-bezier(0.23, 1, 0.32, 1);   /* 등장·누름·메뉴 */
+--ease:     cubic-bezier(0.25, 0.1, 0.25, 1);  /* 호버·색 변화 */
+--dur-press: 120ms;  --dur-hover: 200ms;  --dur-menu-in: 160ms;  --dur-menu-out: 120ms;
+/* 설명용 모션(다이어그램·순환)만 300ms 이상 허용 · transition: all 금지 */</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* Menu: plain JS + CSS transitions (cheapest tool that works); works with or without GSAP. */
+(function(){
+  const btn = document.getElementById('menuBtn'), menu = document.getElementById('menu');
+  const items = () => [...menu.querySelectorAll('a')];
+  function open(focusFirst){
+    menu.setAttribute('data-open',''); btn.setAttribute('aria-expanded','true');
+    if(focusFirst) items()[0].focus();
+  }
+  function close(returnFocus){
+    menu.removeAttribute('data-open'); btn.setAttribute('aria-expanded','false');
+    if(returnFocus) btn.focus();
+  }
+  btn.addEventListener('click',()=> menu.hasAttribute('data-open') ? close(false) : open(false));
+  btn.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'){ e.preventDefault(); open(true); } });
+  menu.addEventListener('keydown',e=>{
+    const list = items(), i = list.indexOf(document.activeElement);
+    if(e.key==='Escape'){ e.preventDefault(); close(true); }
+    else if(e.key==='ArrowDown'){ e.preventDefault(); list[(i+1)%list.length].focus(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); list[(i-1+list.length)%list.length].focus(); }
+  });
+  menu.addEventListener('click',e=>{ if(e.target.closest('a')){ e.preventDefault(); close(true); } });
+  document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.menu-wrap')) close(false); });
+  menu.addEventListener('focusout',e=>{ if(!e.relatedTarget || !e.relatedTarget.closest('.menu-wrap')) close(false); });
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  const names = ['관찰','판단','실행','검증','지식 개선'];
+  const nodes = [...document.querySelectorAll('.node')];
+  const stepBtns = [...document.querySelectorAll('.step-btn')];
+  const nowEl = document.getElementById('now');
+  let active = -1;
+  function setActive(i){
+    if(i===active) return; active=i;
+    nodes.forEach((n,k)=>n.classList.toggle('on',k===i));
+    stepBtns.forEach((b,k)=> k===i ? b.setAttribute('aria-current','step') : b.removeAttribute('aria-current'));
+    nowEl.textContent = names[i];
+  }
+  // Without GSAP: steps still switch instantly on click.
+  stepBtns.forEach(b=>b.addEventListener('click',()=>{ if(!window.gsap) setActive(+b.dataset.i); }));
+  if(!window.gsap || !window.ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+  document.documentElement.classList.add('js');
+
+  const marker = document.getElementById('marker');
+  const draw = document.getElementById('ringDraw');
+  const playBtn = document.getElementById('playBtn');
+  const mm = gsap.matchMedia();
+
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    const MOVE = 0.9, HOLD = 2.4, DRAW = 1.4;
+    let userPaused = false, onScreen = false;
+
+    // Active node is derived from the marker's angle, so any playback (loop, tweenTo, reverse) stays consistent.
+    const fromRotation = () => {
+      const r = ((gsap.getProperty(marker,'rotation') % 360) + 360) % 360;
+      setActive(Math.floor(((r + 12) % 360) / 72));
+    };
+
+    const loop = gsap.timeline({paused:true, repeat:-1, onUpdate:fromRotation});
+    for(let i=0;i<5;i++){
+      loop.addLabel('n'+i).to({}, {duration:HOLD})
+          .to(marker, {rotation:(i+1)*72, svgOrigin:'200 200', duration:MOVE, ease:'power3.inOut'});
+    }
+
+    // Intro: stroke draws (power1.inOut); each node appears when the stroke reaches it.
+    const inv = p => p < .5 ? Math.sqrt(p/2) : 1 - Math.sqrt((1-p)/2); // inverse of power1.inOut
+    const intro = gsap.timeline({paused:true, onComplete:()=>{ if(onScreen && !userPaused) loop.play(); }});
+    intro.fromTo(draw,{strokeDashoffset:1},{strokeDashoffset:0,duration:DRAW,ease:'power1.inOut'},0);
+    nodes.forEach((n,i)=>{
+      intro.fromTo(n,{autoAlpha:0},{autoAlpha:1,duration:0.25,ease:'power1.out'}, i===0 ? 0 : inv(i/5)*DRAW - 0.05);
+    });
+    intro.fromTo(marker,{autoAlpha:0},{autoAlpha:1,duration:0.3,ease:'power1.out'},DRAW - 0.1);
+    gsap.set(marker,{rotation:0, svgOrigin:'200 200'});
+
+    function syncPlayback(){
+      if(!intro.progress() || intro.isActive()) return;
+      (onScreen && !userPaused) ? loop.play() : loop.pause();
+    }
+    const st = ScrollTrigger.create({
+      trigger:'#loop', start:'top 75%', end:'bottom top',
+      onToggle:self=>{
+        onScreen = self.isActive;
+        if(onScreen && intro.progress()===0) intro.play();
+        syncPlayback();
+      }
+    });
+
+    function setPaused(p){
+      userPaused = p;
+      playBtn.setAttribute('aria-pressed', String(p));
+      playBtn.textContent = p ? '자동 재생 시작' : '자동 재생 멈춤';
+    }
+    const onPlay = ()=>{ setPaused(!userPaused); if(!userPaused){ intro.progress(1); loop.play(); } else loop.pause(); };
+    playBtn.addEventListener('click', onPlay);
+
+    // Clicking a step: finish the intro, stop autoplay, and move the marker there along the ring.
+    const onStep = e=>{
+      const b = e.target.closest('.step-btn'); if(!b) return;
+      intro.progress(1); setPaused(true);
+      loop.tweenTo('n'+b.dataset.i, {duration:0.6, ease:'power2.inOut'});
+    };
+    document.getElementById('steps').addEventListener('click', onStep);
+
+    return ()=>{ playBtn.removeEventListener('click', onPlay); document.getElementById('steps').removeEventListener('click', onStep); };
+  });
+
+  mm.add('(prefers-reduced-motion: reduce)', () => {
+    // Finished ring, no travelling marker; steps switch instantly.
+    playBtn.hidden = true;
+    document.getElementById('loopSpec').textContent = '모션 줄이기: 정지 화면, 클릭 시 즉시 전환';
+    const onStep = e=>{ const b=e.target.closest('.step-btn'); if(b) setActive(+b.dataset.i); };
+    document.getElementById('steps').addEventListener('click', onStep);
+    return ()=>{ playBtn.hidden = false; document.getElementById('steps').removeEventListener('click', onStep); };
+  });
+})();
+</script>
+</body>
+</html>

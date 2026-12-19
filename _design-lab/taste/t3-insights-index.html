@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<!--
+  Design Lab · 미감(taste) 예시 3 — Insights를 읽기용 색인으로
+  Skills applied: design-taste-frontend (Taste Skill 2.6; style.mjs drew the "library" direction: "One work opens into a collection", subskills/index) + taste-copywriting
+  Rules followed:
+  1. "One work first. List choices on scroll." One featured essay with its real cover image, then the collection.
+  2. Index subskill: "Order by what visitors remember… Change scale between the group, one work and a detail. Keep a direct route by name." Grouped by theme, titles are the links, articles set larger than short posts.
+  3. "Skip card grids, badges, uppercase mono labels, eyebrows": no cards, no thumbnails except the one real cover, theme names are plain headings.
+  4. index-list treatment: "never hairlines between the rows" — entries are separated by space; one hairline only between theme groups.
+  5. Type craft: tabular-nums for dates, three sizes per group, text-wrap: balance on titles; copy states the real count (17편) and where originals live.
+  Motion: only hover colour/underline changes; no entrance needed for a reading page. Reduced motion is identical.
+-->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미감 예시 3 · Insights 색인 | Nex &amp; Bridge Design Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --navy:#00338D;--navy2:#001F5B;--navy3:#0A2463;--navylight:#E8EDF5;
+  --accent2:#0077C8;
+  --bg:#fff;--bg2:#F4F6FA;--bg3:#E8EDF5;--text:#1E293B;--text2:#475569;--text3:#7C8DB5;
+  --font:'Pretendard','DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --en:'DM Sans','Pretendard',sans-serif;
+  --gut:clamp(20px,4.4vw,64px);
+  --hair:rgba(0,51,141,.14);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--text);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums lining-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:3px;border-radius:2px}
+img{display:block;max-width:100%}
+
+/* ---------- Lab chrome ---------- */
+.lab-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px var(--gut);background:var(--bg2);font-size:13px;color:var(--text2);border-bottom:1px solid var(--hair)}
+.lab-bar a{color:var(--navy);font-weight:600;text-decoration:none}
+.lab-bar a:hover{text-decoration:underline;text-underline-offset:3px}
+.lab-title{max-width:1440px;margin:0 auto;padding:28px var(--gut) 0;font-size:15px;font-weight:700;color:var(--navy3)}
+.lab-now{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start;padding:16px var(--gut) 32px;max-width:1440px;margin:0 auto}
+.lab-now img{border:1px solid var(--hair);border-radius:6px}
+.lab-h{font-size:15px;font-weight:700;color:var(--navy3);margin-bottom:6px}
+.lab-now ul{list-style:none;font-size:14.5px;color:var(--text2);display:grid;gap:4px;max-width:68ch}
+.lab-now li::before{content:"–";color:var(--text3);margin-right:8px}
+.lab-split{padding:0 var(--gut);max-width:1440px;margin:0 auto;display:flex;align-items:baseline;gap:6px 12px;font-size:15px}
+.lab-split strong{white-space:nowrap;color:var(--navy3)}
+.lab-split p{color:var(--text2);font-size:14px}
+.lab-split::after{content:"";flex:1;border-top:1px solid var(--hair);transform:translateY(-4px)}
+
+/* ---------- Proposal ---------- */
+.proposal{margin-top:14px;border-top:1px solid var(--hair)}
+.wrap{max-width:1440px;margin:0 auto;padding:clamp(56px,7vw,104px) var(--gut) clamp(64px,8vw,112px)}
+.top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 64px;align-items:end}
+.top h1{font-size:clamp(32px,3.6vw,54px);line-height:1.18;letter-spacing:-.03em;color:var(--navy2);font-weight:700;text-wrap:balance;font-synthesis:none}
+.top p{font-size:17px;color:var(--text2);max-width:32em}
+.top p a{color:var(--navy);font-weight:600;text-underline-offset:4px;text-decoration-color:rgba(0,51,141,.3)}
+.top p a:hover{text-decoration-color:var(--navy)}
+.jump{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:16px}
+.jump a{font-weight:600;color:var(--navy);text-decoration:none;border-bottom:1px solid rgba(0,51,141,.25);padding-bottom:2px;transition:border-color .2s}
+.jump a:hover{border-color:var(--navy)}
+.jump span{font-weight:500;color:var(--text2);margin-left:4px}
+
+/* featured */
+.feature{margin-top:clamp(48px,6vw,88px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px clamp(32px,4.5vw,72px);align-items:center}
+.feature .pic{position:relative;display:block;border-radius:8px;overflow:hidden;background:var(--bg2);aspect-ratio:16/9;border:1px solid var(--hair)}
+.feature .pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.feature .pic:hover img{transform:scale(1.03)}
+.feature .when{font-size:15px;color:var(--text2)}
+.feature h2{margin-top:12px;font-size:clamp(28px,2.7vw,42px);line-height:1.25;letter-spacing:-.028em;font-weight:700;color:var(--navy2);text-wrap:balance}
+.feature h2 a{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .35s cubic-bezier(.16,1,.3,1)}
+.feature h2 a:hover{background-size:100% 2px}
+.feature .sum{margin-top:18px;font-size:17px;line-height:1.75;color:var(--text2);max-width:32em}
+.feature .read{margin-top:22px;display:inline-block;font-weight:600;color:var(--navy);text-underline-offset:5px;text-decoration-color:rgba(0,51,141,.3)}
+.feature .read:hover{text-decoration-color:var(--navy)}
+
+/* groups */
+.groups{margin-top:clamp(64px,8vw,120px)}
+.group{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:20px clamp(32px,4.5vw,72px);padding:clamp(36px,4vw,56px) 0;border-top:1px solid var(--hair)}
+.group:last-child{border-bottom:1px solid var(--hair)}
+.g-head{align-self:start;position:sticky;top:24px}
+.g-head h3{font-size:clamp(22px,1.9vw,28px);letter-spacing:-.02em;color:var(--navy2);line-height:1.25}
+.g-head p{margin-top:8px;font-size:16px;color:var(--text2);max-width:22em}
+.g-head .count{margin-top:4px;color:var(--text2);font-size:15px}
+.entries{list-style:none;display:grid;gap:clamp(22px,2.2vw,30px)}
+.entry a{text-decoration:none;color:var(--text)}
+.entry .t{font-weight:600;letter-spacing:-.015em;line-height:1.4;text-wrap:balance;background:linear-gradient(var(--accent2),var(--accent2)) 0 100%/0 1.5px no-repeat;transition:background-size .35s cubic-bezier(.16,1,.3,1),color .2s}
+.entry a:hover .t{color:var(--navy);background-size:100% 1.5px}
+.entry.art .t{font-size:clamp(19px,1.55vw,23px);color:var(--navy2)}
+.entry.post .t{font-size:clamp(17px,1.25vw,18px);font-weight:500}
+.entry .meta{margin-top:4px;font-size:14px;color:var(--text2)}
+.src{margin-top:28px;font-size:15px;color:var(--text2)}
+
+/* ---------- 미감 노트 ---------- */
+.notes{max-width:1440px;margin:0 auto;padding:48px var(--gut) 72px;border-top:1px solid var(--hair);display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
+.notes h2{font-size:20px;color:var(--navy3);letter-spacing:-.01em}
+.notes ol{padding-left:1.2em;display:grid;gap:10px;font-size:15px;color:var(--text2);max-width:72ch}
+.notes li strong{color:var(--text);font-weight:600}
+
+@media (prefers-reduced-motion:reduce){
+  .feature .pic img,.feature h2 a,.entry .t{transition:none}
+  .feature .pic:hover img{transform:none}
+}
+@media (max-width:1000px){
+  .top,.feature,.group{grid-template-columns:minmax(0,1fr)}
+  .g-head{position:static}
+}
+@media (max-width:760px){
+  .lab-now,.notes{grid-template-columns:minmax(0,1fr);gap:16px}
+  .lab-now img{max-width:260px}
+  .lab-split{flex-wrap:wrap}.lab-split::after{display:none}
+  .top h1{font-size:clamp(28px,8vw,36px)}
+  .top p,.feature .sum{font-size:16px}
+  .jump{gap:10px 20px;font-size:15px}
+  .feature{gap:20px}
+  .feature h2{font-size:26px}
+  .g-head{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
+  .g-head h3{font-size:22px}
+  .g-head p:not(.count){order:3;flex-basis:100%;margin-top:4px}
+  .g-head .count{margin-top:0}
+}
+</style>
+</head>
+<body>
+
+<div class="lab-bar"><span>Design Lab 예시 · 실제 사이트 미반영</span><a href="../index.html">Design Lab 목록으로</a></div>
+<p class="lab-title">미감 예시 3 · Insights 목록</p>
+
+<section class="lab-now" aria-labelledby="now-h">
+  <img src="t3-now.png" width="300" height="188" alt="현재 Insights 목록: 필터 버튼, 검색창, 분류·날짜·제목·요약·본문 읽기가 반복되는 17개 줄">
+  <div>
+    <h2 class="lab-h" id="now-h">지금</h2>
+    <ul>
+      <li>17편이 모두 같은 크기의 줄로 이어집니다. 줄마다 분류·날짜·요약·"영어 원문 · 아티클"·"본문 읽기 →"가 반복됩니다.</li>
+      <li>대표 글이 없고, 글에 있는 실제 도식 이미지도 목록에서는 보이지 않습니다.</li>
+      <li>주제는 필터 버튼으로만 구분되어, 스크롤로 읽을 때는 묶음이 드러나지 않습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="lab-split"><strong>제안</strong><p>대표 글 한 편 → 주제별 색인. 제목이 곧 링크입니다.</p></div>
+
+<div class="proposal">
+  <main class="wrap">
+    <div class="top">
+      <h1>기업 AI와 공급망에 관한 글</h1>
+      <p>LinkedIn에 써 온 글 17편을 주제별로 모았습니다. 각 페이지에서 영어 원문을 읽을 수 있고, 새 글은 <a href="https://www.linkedin.com/newsletters/enterprise-ai-by-design-7485157658870620161" rel="noopener noreferrer">Enterprise AI by Design</a> 뉴스레터에 먼저 올라옵니다.</p>
+    </div>
+    <nav class="jump" aria-label="주제로 이동"><a href="#g-knowledge">Knowledge &amp; Data <span>5</span></a> <a href="#g-agentic">Agentic Enterprise <span>3</span></a> <a href="#g-scm">SCM·수익성 <span>9</span></a></nav>
+
+    <article class="feature" aria-labelledby="ft">
+      <a class="pic" href="https://nexenbridge.com/ko/insights/ai-ready-data.html" tabindex="-1" aria-hidden="true"><img src="img/ai-ready-data-cover-81a24dd65cf8.png" width="1280" height="720" alt=""></a>
+      <div>
+        <p class="when">최신 글 · <time datetime="2026-09-17">2026.09.17</time> · 아티클 · Knowledge &amp; Data</p>
+        <h2 id="ft"><a href="https://nexenbridge.com/ko/insights/ai-ready-data.html">데이터 웨어하우스를 만들면 AI 준비는 끝날까?</a></h2>
+        <p class="sum">‘이 주문을 받아도 될까?’라는 질문에는 재고 수량만으로 답할 수 없습니다. 기존 주문에 묶인 재고, 생산 여력, 대체품 승인 조건까지 확인해야 데이터에서 빠진 것이 보입니다.</p>
+        <a class="read" href="https://nexenbridge.com/ko/insights/ai-ready-data.html">이 글 읽기</a>
+      </div>
+    </article>
+
+    <div class="groups">
+    <section class="group" id="g-knowledge" aria-labelledby="h-knowledge">
+      <div class="g-head"><h3 id="h-knowledge">Knowledge &amp; Data</h3><p>AI가 판단에 쓸 데이터 모델, 온톨로지와 지식 그래프</p><p class="count">5편</p></div>
+      <ol class="entries">
+        <li class="entry art"><a href="https://nexenbridge.com/ko/insights/ai-ready-data.html"><span class="t">데이터 웨어하우스를 만들면 AI 준비는 끝날까?</span></a><p class="meta"><time datetime="2026-09-17">2026.09.17</time> · 아티클</p></li>
+        <li class="entry art"><a href="https://nexenbridge.com/ko/insights/knowledge-graph-and-phone-calls.html"><span class="t">전화 한 통으로 바뀐 운송 조건을 계획에 반영하려면</span></a><p class="meta"><time datetime="2026-09-10">2026.09.10</time> · 아티클</p></li>
+        <li class="entry art"><a href="https://nexenbridge.com/ko/insights/ontology-and-business-context.html"><span class="t">AI가 업무를 이해하려면 데이터 외에 무엇이 필요할까?</span></a><p class="meta"><time datetime="2026-08-07">2026.08.07</time> · 아티클</p></li>
+        <li class="entry post"><a href="https://nexenbridge.com/ko/insights/coco-got-context.html"><span class="t">CoCo에 Knowledge Graph를 연결해 보니</span></a><p class="meta"><time datetime="2026-07-23">2026.07.23</time> · 게시물</p></li>
+        <li class="entry post"><a href="https://nexenbridge.com/ko/insights/decision-ready-data-model.html"><span class="t">AI가 판단에 쓸 수 있는 데이터 모델은 따로 있다</span></a><p class="meta"><time datetime="2026-05-04">2026.05.04</time> · 게시물</p></li>
+      </ol>
+    </section>
+    <section class="group" id="g-agentic" aria-labelledby="h-agentic">
+      <div class="g-head"><h3 id="h-agentic">Agentic Enterprise</h3><p>Agent에게 무엇을 맡기고, 사람은 무엇을 판단할지</p><p class="count">3편</p></div>
+      <ol class="entries">
+        <li class="entry art"><a href="https://nexenbridge.com/ko/insights/who-did-the-business-reasoning.html"><span class="t">분석은 AI가 했지만, 원인을 찾은 건 누구일까?</span></a><p class="meta"><time datetime="2026-07-29">2026.07.29</time> · 아티클</p></li>
+        <li class="entry art"><a href="https://nexenbridge.com/ko/insights/enterprise-ai-task-level-design.html"><span class="t">AI를 만든다면서 기존 시스템을 다시 만들고 있지는 않을까?</span></a><p class="meta"><time datetime="2026-07-22">2026.07.22</time> · 아티클</p></li>
+        <li class="entry post"><a href="https://nexenbridge.com/ko/insights/agents-need-to-know-what-to-look-for.html"><span class="t">질문에 답하는 Agent는 많다. 무엇을 살필지 아는 Agent는 드물다</span></a><p class="meta"><time datetime="2026-05-17">2026.05.17</time> · 게시물</p></li>
+      </ol>
+    </section>
+    <section class="group" id="g-scm" aria-labelledby="h-scm">
+      <div class="g-head"><h3 id="h-scm">SCM·수익성</h3><p>재고·생산·수익성 판단과 시뮬레이션</p><p class="count">9편</p></div>
+      <ol class="entries">
+        <li class="entry post"><a href="https://nexenbridge.com/ko/insights/planning-is-not-yet-intelligence.html"><span class="t">계획 시스템이 있어도 중요한 판단은 밖에서 이뤄진다</span></a><p class="meta"><time datetime="2026-04-05">2026.04.05</time> · 게시물</p></li>
+        <li class="entry post"><a href="https://nexenbridge.com/ko/insights/decision-architecture-before-automation.html"><span class="t">자동화하기 전에 무엇을 결정할지부터 정하자</span></a><p class="meta"><time datetime="2026-03-31">2026.03.31</time> · 게시물</p></li>
+        <li class="entry post"><a href="https://nexenbridge.com/ko/insights/why-no-touch-planning-ends-in-spreadsheets.html"><span class="t">No-touch Planning은 왜 다시 엑셀로 돌아갈까?</span></a><p class="meta"><time datetime="2026-03-30">2026.03.30</time> · 게시물</p></li>
+        <li class="entry post"><a href="https://nexenbridge.com/ko/insights/the-real-bottleneck-is-not-the-model.html"><span class="t">진짜 병목은 모델이 아닐 수 있다</span></a><p class="meta"><time datetime="2026-03-23">2026.03.23</time> · 게시물</p></li>
+        <li class="entry art"><a href="https://nexenbridge.com/ko/insights/profit-per-constrained-hour.html"><span class="t">마진이 높은 제품부터 만들면 이익도 늘어날까?</span></a><p class="meta"><time datetime="2026-03-16">2026.03.16</time> · 아티클</p></li>
+        <li class="entry art"><a href="https://nexenbridge.com/ko/insights/the-deletion-trap.html"><span class="t">적자 SKU를 없앴는데 이익이 더 줄었다면</span></a><p class="meta"><time datetime="2026-03-16">2026.03.16</time> · 아티클</p></li>
+        <li class="entry post"><a href="https://nexenbridge.com/ko/insights/supply-chain-decisions-are-simulations.html"><span class="t">공급망의 중요한 결정에는 보고서보다 시뮬레이션이 필요하다</span></a><p class="meta"><time datetime="2026-03-11">2026.03.11</time> · 게시물</p></li>
+        <li class="entry post"><a href="https://nexenbridge.com/ko/insights/two-clocks-on-inventory.html"><span class="t">재고를 쥐고 있는 동안 두 개의 시계가 돌아간다</span></a><p class="meta"><time datetime="2026-03-08">2026.03.08</time> · 게시물</p></li>
+        <li class="entry post"><a href="https://nexenbridge.com/ko/insights/three-layers-of-loss-making-skus.html"><span class="t">적자 SKU, 몰라서 못 고치는 걸까?</span></a><p class="meta"><time datetime="2026-03-01">2026.03.01</time> · 게시물</p></li>
+      </ol>
+    </section>
+    </div>
+    <p class="src">날짜는 영어 원문 발행일입니다. 큰 제목은 아티클, 작은 제목은 짧은 게시물입니다.</p>
+  </main>
+</div>
+
+<section class="notes" aria-labelledby="notes-h">
+  <h2 id="notes-h">미감 노트</h2>
+  <ol>
+    <li><strong>한 편 먼저, 그다음 모음.</strong> style.mjs가 뽑은 방향("One work opens into a collection")대로 최신 아티클 한 편을 실제 표지 도식과 함께 크게 두고, 나머지는 색인으로 정리했습니다.</li>
+    <li><strong>카드·썸네일 없음.</strong> 이미지는 사이트에 실제로 있는 표지 한 장만 씁니다. 나머지 글은 제목만으로 읽힙니다.</li>
+    <li><strong>주제로 묶기.</strong> Knowledge &amp; Data 5 · Agentic Enterprise 3 · SCM·수익성 9. 필터 버튼 대신 주제 머리글과 이동 링크로 묶음이 스크롤에서도 보입니다(넓은 화면에서는 주제 이름이 따라 내려옵니다).</li>
+    <li><strong>크기로 위계.</strong> 아티클은 23px·남색, 짧은 게시물은 18px. "영어 원문 · 아티클" 같은 반복 라벨을 날짜 옆 한 단어로 줄였습니다.</li>
+    <li><strong>선은 묶음 사이에만.</strong> 글과 글 사이는 여백으로, 1px 선은 주제 사이에만 씁니다(taste-skill index-list: 줄마다 선 금지).</li>
+    <li><strong>금지 목록 적용.</strong> 대문자 영문 소제목, 분류 뱃지, "본문 읽기 →" 반복 화살표를 없앴습니다. 날짜는 고정폭 숫자(tabular-nums)로 맞췄습니다.</li>
+    <li><strong>남길 것.</strong> 현재 페이지의 검색 기능은 이 색인 위에 그대로 얹을 수 있습니다(이 예시에서는 생략).</li>
+  </ol>
+</section>
+
+</body>
+</html>

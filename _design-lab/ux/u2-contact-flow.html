@@ -1,0 +1,353 @@
+<!--
+  Design Lab · UX 예시 U2 — 문의 폼 개선 (contact flow)
+  Skills applied:
+   - ui-ux-pro-max (ux domain, Forms & Feedback)
+     1. "Input Labels": 모든 입력에 보이는 라벨. placeholder는 예시로만 사용.
+     2. "Error Placement" + "Inline Validation": 오류는 해당 필드 바로 아래에, aria-describedby로 연결. 입력 후 blur 시 검사, 오류가 보인 뒤에는 입력 중 즉시 해제.
+     3. "Focusable Error Summary": 제출 실패 시 상단 요약(role=alert)으로 포커스 이동, 각 항목은 해당 필드로 가는 링크. 인라인 오류는 유지.
+     4. "Required Indicators" + "Submit Button Not Pre-Disabled": 필수/선택을 글자로 표시. 제출 버튼은 미리 비활성화하지 않고, 처리 중에만 잠깐 잠금.
+     5. "Submit Feedback" / "Success Feedback": 처리 중 → 완료 상태를 보여주고, 완료 제목으로 포커스 이동.
+     + "Compact Control Semantics": 관심 분야 칩은 실제 checkbox(fieldset/legend) — 상태가 체크 표시와 글자로 보임.
+   - impeccable clarify.md: 오류는 "무엇을 어떻게 고치면 되는지"만, 사용자 탓 없이. 성공 문구는 실제 일어난 일만(예시이므로 "전송되지 않음"을 명시). 동의는 기본 해제(no dark patterns).
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U2 · 문의하기 개선안 | Design Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--navy:#00338D;--navy2:#001F5B;--navy3:#0A2463;--navylight:#E8EDF5;--accent2:#0077C8;--accent3:#00A3E0;--gold:#C69214;--red:#C8102E;--green:#0B8A5A;--bg:#fff;--bg2:#F4F6FA;--bg3:#E8EDF5;--text:#1E293B;--text2:#475569;--text3:#5B6B8C;--line:#D5DCE8;--focus:#0077C8}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.6;font-size:16px;word-break:keep-all}
+a{color:var(--navy)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
+.lab-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem clamp(1rem,4vw,3rem);background:var(--navy2);color:#fff;font-size:.8rem}
+.lab-bar a{color:#fff}
+.lab-bar a:focus-visible{outline-color:#fff}
+.brand{padding:1.1rem clamp(1rem,4vw,3rem);border-bottom:1px solid var(--line)}
+.logo{font-family:'DM Sans',sans-serif;font-weight:700;font-size:1.25rem;color:var(--navy);text-decoration:none}
+.logo span{font-weight:300;color:var(--accent2)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(1rem,4vw,3rem)}
+header.intro{padding:clamp(2rem,5vw,3.5rem) 0 1.75rem}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.08em;color:var(--accent2);text-transform:uppercase}
+h1{font-size:clamp(1.6rem,3.2vw,2.3rem);line-height:1.3;color:var(--navy2);margin:.5rem 0 .7rem;letter-spacing:-.02em}
+.lead{color:var(--text2);max-width:42rem}
+.layout{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:start;padding-bottom:3.5rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(1.25rem,3vw,2.25rem)}
+.req-note{font-size:.85rem;color:var(--text2);margin-bottom:1.25rem}
+.field{margin-bottom:1.25rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+label.lbl,legend.lbl{display:flex;align-items:baseline;gap:.4rem;font-size:.92rem;font-weight:700;color:var(--navy2);margin-bottom:.3rem}
+.opt-mark{font-size:.75rem;font-weight:600;color:var(--text3);background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:0 .35rem}
+.help{font-size:.82rem;color:var(--text3);margin-bottom:.45rem}
+input[type=text],input[type=email],textarea{width:100%;font:inherit;font-size:1rem;color:var(--text);background:#fff;border:1px solid #9AA8C3;border-radius:8px;padding:.7rem .85rem;min-height:48px;transition:border-color .15s ease,box-shadow .15s ease}
+textarea{min-height:140px;resize:vertical;line-height:1.6}
+input::placeholder,textarea::placeholder{color:#7C8DB5}
+input:hover,textarea:hover{border-color:var(--accent2)}
+input:focus-visible,textarea:focus-visible{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(0,119,200,.3);border-radius:8px}
+[aria-invalid=true]{border-color:var(--red)!important}
+.err{display:none;align-items:flex-start;gap:.4rem;font-size:.85rem;font-weight:600;color:var(--red);margin-top:.4rem}
+.err.on{display:flex}
+.err svg{flex:none;margin-top:.2rem}
+.count{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text3);text-align:right;margin-top:.3rem}
+fieldset{border:0;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{position:relative;display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.45rem .9rem .45rem .7rem;border:1px solid #9AA8C3;border-radius:999px;background:#fff;font-size:.88rem;font-weight:600;color:var(--text2);cursor:pointer;transition:border-color .15s ease,background-color .15s ease;white-space:nowrap}
+.chip:hover{border-color:var(--accent2)}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip .tick{width:16px;height:16px;border:1.5px solid #9AA8C3;border-radius:4px;display:grid;place-items:center;background:#fff;flex:none}
+.chip .tick svg{opacity:0;transform:scale(.6);transition:opacity .12s ease,transform .12s ease}
+.chip:has(input:checked){background:var(--navylight);border-color:var(--navy);color:var(--navy2)}
+.chip:has(input:checked) .tick{background:var(--navy);border-color:var(--navy)}
+.chip:has(input:checked) .tick svg{opacity:1;transform:none}
+.chip:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:3px}
+.chips-group[aria-invalid=true] .chip{border-color:var(--red)}
+.consent{display:flex;gap:.65rem;align-items:flex-start;font-size:.9rem;color:var(--text2);line-height:1.55;cursor:pointer}
+.consent input{flex:none;width:20px;height:20px;margin-top:.15rem;accent-color:var(--navy)}
+.consent input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.fine{font-size:.8rem;color:var(--text3);margin:.5rem 0 0 1.9rem}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:1.5rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.65rem 1.4rem;border-radius:8px;border:0;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer;text-decoration:none;transition:background-color .15s ease}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy2)}
+.btn-navy[aria-busy=true]{cursor:progress;background:var(--navy3)}
+.btn-ghost{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:none}
+.btn[aria-busy=true] .spin{display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.alt{font-size:.85rem;color:var(--text3)}
+.summary{display:none;border:1px solid var(--red);border-left:4px solid var(--red);background:#FDF3F5;border-radius:8px;padding:1rem 1.1rem;margin-bottom:1.5rem}
+.summary.on{display:block}
+.summary h2{font-size:1rem;color:var(--red);margin-bottom:.4rem}
+.summary ul{padding-left:1.1rem;font-size:.9rem}
+.summary a{color:var(--red);font-weight:600}
+.done{display:none}
+.done.on{display:block;animation:fin .25s ease-out}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.done-badge{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:700;color:var(--green);background:rgba(11,138,90,.08);border:1px solid rgba(11,138,90,.3);border-radius:999px;padding:.2rem .7rem;margin-bottom:.7rem}
+.done h2{font-size:1.4rem;color:var(--navy2);margin-bottom:.5rem}
+.done h2:focus{outline:none}
+.done h2:focus-visible{outline:2px solid var(--focus)}
+.done dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;background:var(--bg2);border-radius:8px;padding:1rem 1.1rem;margin:1rem 0;font-size:.9rem}
+.done dt{color:var(--text3);font-weight:600}
+.done dd{color:var(--text)}
+.demo-warn{font-size:.85rem;color:#7A5A0B;background:#FBF4E2;border:1px solid #E9D49C;border-radius:8px;padding:.6rem .85rem;margin:.75rem 0 1rem}
+aside.next{position:sticky;top:1rem}
+.next h2{font-size:1.05rem;color:var(--navy2);margin-bottom:1rem}
+.next ol{list-style:none;counter-reset:n;display:grid;gap:0}
+.next li{counter-increment:n;position:relative;padding:0 0 1.2rem 2.6rem}
+.next li::before{content:counter(n);position:absolute;left:0;top:0;width:1.8rem;height:1.8rem;border-radius:50%;background:#fff;border:1.5px solid var(--navy);color:var(--navy);font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:500;display:grid;place-items:center}
+.next li::after{content:"";position:absolute;left:.88rem;top:2rem;bottom:.2rem;width:1.5px;background:var(--line)}
+.next li:last-child::after{display:none}
+.next strong{display:block;color:var(--navy2);font-size:.95rem}
+.next span{display:block;font-size:.86rem;color:var(--text2)}
+.next .side-note{border-top:1px solid var(--line);padding-top:1rem;font-size:.82rem;color:var(--text3)}
+.next .side-note p+p{margin-top:.5rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ux-check{border-top:1px solid var(--line);background:var(--bg2);padding:2.5rem 0 3rem}
+.ux-check h2{font-size:1.05rem;color:var(--navy2);margin-bottom:.8rem}
+.ux-check ul{display:grid;gap:.45rem;padding-left:1.1rem;color:var(--text2);font-size:.88rem;max-width:56rem}
+.ux-check code{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 .3rem}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside.next{position:static}
+}
+@media (max-width:560px){ .row{grid-template-columns:1fr;gap:0} }
+@media (prefers-reduced-motion:reduce){
+  .done.on{animation:none}
+  .spin{animation-duration:2s}
+  input,textarea,.chip,.chip .tick svg,.btn{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="lab-bar"><span>Design Lab 예시 · 실제 사이트 미반영</span><a href="../index.html">← Design Lab 목록</a></div>
+<div class="brand"><a class="logo" href="https://nexenbridge.com/ko/">Nex <span>&amp;</span> Bridge</a></div>
+
+<main class="wrap">
+  <header class="intro">
+    <p class="eyebrow">문의하기</p>
+    <h1>지금의 과제를 알려주세요</h1>
+    <p class="lead">검토 중인 업무와 데이터 환경을 알려주시면, 우선 확인할 범위와 필요한 서비스를 정리해 답장드립니다.</p>
+  </header>
+
+  <div class="layout">
+    <div class="card" id="form-card">
+      <div class="summary" id="summary" role="alert" tabindex="-1" aria-labelledby="summary-h">
+        <h2 id="summary-h">확인이 필요한 항목이 있습니다</h2>
+        <ul id="summary-list"></ul>
+      </div>
+
+      <form id="cf" novalidate>
+        <p class="req-note">모든 항목은 필수이며, <span class="opt-mark">선택</span> 표시가 있는 항목만 비워 두셔도 됩니다.</p>
+
+        <div class="row">
+          <div class="field">
+            <label class="lbl" for="f-name">이름</label>
+            <input type="text" id="f-name" name="name" autocomplete="name" required aria-describedby="e-name">
+            <p class="err" id="e-name"></p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="f-company">회사</label>
+            <input type="text" id="f-company" name="company" autocomplete="organization" required aria-describedby="e-company">
+            <p class="err" id="e-company"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="f-email">업무용 이메일</label>
+          <p class="help" id="h-email">답장을 받으실 주소입니다.</p>
+          <input type="email" id="f-email" name="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="예: name@company.co.kr" required aria-describedby="h-email e-email">
+          <p class="err" id="e-email"></p>
+        </div>
+
+        <fieldset class="field" id="g-topic" aria-describedby="h-topic e-topic">
+          <legend class="lbl">관심 분야</legend>
+          <p class="help" id="h-topic">여러 개를 고를 수 있습니다. 정하지 않았다면 "아직 정하지 않음"을 고르세요.</p>
+          <div class="chips chips-group" id="chips">
+            <label class="chip"><input type="checkbox" name="topic" value="AI 전략·아키텍처" data-pkg="platform-assessment blueprint"><span class="tick" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5.2 4 7.5l4.5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>AI 전략·아키텍처</label>
+            <label class="chip"><input type="checkbox" name="topic" value="Enterprise Knowledge Engineering" data-pkg="knowledge"><span class="tick" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5.2 4 7.5l4.5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Enterprise Knowledge Engineering</label>
+            <label class="chip"><input type="checkbox" name="topic" value="데이터 플랫폼·Snowflake·SAP 이관" data-pkg="sap-migration migration foundation data-foundation data-engineering cost security managed-services"><span class="tick" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5.2 4 7.5l4.5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>데이터 플랫폼·Snowflake·SAP 이관</label>
+            <label class="chip"><input type="checkbox" name="topic" value="Agentic Analytics & Applications" data-pkg="solution applications agentic-enterprise"><span class="tick" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5.2 4 7.5l4.5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Agentic Analytics &amp; Applications</label>
+            <label class="chip"><input type="checkbox" name="topic" value="AgentOps & Managed Operations" data-pkg="agentops"><span class="tick" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5.2 4 7.5l4.5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>AgentOps &amp; Managed Operations</label>
+            <label class="chip"><input type="checkbox" name="topic" value="수익성·포트폴리오 분석" data-pkg="profitability"><span class="tick" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5.2 4 7.5l4.5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>수익성·포트폴리오 분석</label>
+            <label class="chip"><input type="checkbox" name="topic" value="SCM·공급계획" data-pkg="scm"><span class="tick" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5.2 4 7.5l4.5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>SCM·공급계획</label>
+            <label class="chip"><input type="checkbox" name="topic" value="아직 정하지 않음" data-none><span class="tick" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5.2 4 7.5l4.5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>아직 정하지 않음</label>
+          </div>
+          <p class="err" id="e-topic"></p>
+        </fieldset>
+
+        <div class="field">
+          <label class="lbl" for="f-msg">현재 상황 <span class="opt-mark">선택</span></label>
+          <p class="help" id="h-msg">어떤 판단이나 보고에 시간이 많이 드는지, 사용 중인 시스템(예: SAP, Snowflake)을 적어 주시면 답장이 구체적입니다. 개인정보나 기밀정보는 적지 마세요.</p>
+          <textarea id="f-msg" name="message" maxlength="2000" aria-describedby="h-msg c-msg"></textarea>
+          <p class="count" id="c-msg"><span id="c-num">0</span> / 2,000자</p>
+        </div>
+
+        <div class="field">
+          <label class="consent" for="f-consent"><input type="checkbox" id="f-consent" name="consent" required aria-describedby="fine-consent e-consent"><span>개인정보 수집·이용에 동의합니다. <a href="https://nexenbridge.com/ko/privacy.html">처리방침 보기</a></span></label>
+          <p class="fine" id="fine-consent">이름·회사·이메일은 문의 응대에만 쓰고, 처리 완료 후 1년간 보관합니다. 동의하지 않으시면 이 양식 대신 이메일로 문의하실 수 있습니다.</p>
+          <p class="err" id="e-consent" style="margin-left:1.9rem"></p>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-navy" id="submit"><span class="spin" aria-hidden="true"></span><span id="submit-t">문의 보내기</span></button>
+          <p class="alt">이메일로 직접: <a href="mailto:contact@nexenbridge.com">contact@nexenbridge.com</a></p>
+        </div>
+        <p class="sr-only" role="status" id="busy-msg"></p>
+        <noscript><p class="alt" style="margin-top:1rem">JavaScript를 쓸 수 없는 환경에서는 <a href="mailto:contact@nexenbridge.com">contact@nexenbridge.com</a>으로 직접 보내주세요.</p></noscript>
+      </form>
+
+      <section class="done" id="done" aria-labelledby="done-h">
+        <span class="done-badge"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 7.2 6.1 9.2 10 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>작성 완료</span>
+        <h2 id="done-h" tabindex="-1">문의 내용을 받았습니다</h2>
+        <p>내용을 확인한 뒤 <strong id="d-email-inline"></strong>(으)로 답장드립니다.</p>
+        <p class="demo-warn">Design Lab 예시라 실제로는 전송되지 않았습니다.</p>
+        <dl>
+          <dt>회사</dt><dd id="d-company"></dd>
+          <dt>관심 분야</dt><dd id="d-topic"></dd>
+          <dt>현재 상황</dt><dd id="d-msg"></dd>
+        </dl>
+        <button type="button" class="btn btn-ghost" id="again">새 문의 작성</button>
+      </section>
+    </div>
+
+    <aside class="next" aria-labelledby="next-h">
+      <h2 id="next-h">문의 후 진행 순서</h2>
+      <ol>
+        <li><strong>내용 확인</strong><span>보내주신 업무와 데이터 환경을 담당자가 읽습니다.</span></li>
+        <li><strong>필요하면 추가 질문</strong><span>범위를 정하는 데 빠진 정보가 있으면 이메일로 여쭙니다.</span></li>
+        <li><strong>시작 범위 정리</strong><span>우선 확인할 범위와 필요한 서비스를 정리해 드립니다.</span></li>
+        <li><strong>기간·비용 안내</strong><span>업무 범위와 데이터 상태를 확인한 뒤 안내합니다.</span></li>
+      </ol>
+      <div class="side-note">
+        <p>어디서 시작할지 모르겠다면 <a href="u1-problem-router.html">상황으로 서비스 찾기</a>를 먼저 보셔도 됩니다.</p>
+        <p>주소: 서울 강남구 강남대로 310 유니온센터 1025호</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<section class="ux-check" aria-labelledby="ux-h">
+  <div class="wrap">
+    <h2 id="ux-h">UX 체크 — 현재 문의 페이지 대비 바꾼 점</h2>
+    <ul>
+      <li><code>Input Labels</code>: 라벨은 항상 보이고, placeholder는 이메일 예시에만 씁니다. 현재 페이지의 "*" 대신 "모든 항목 필수, 선택만 표시"로 바꿨습니다(<code>Required Indicators</code>).</li>
+      <li><code>Error Placement</code> · <code>Inline Validation</code>: 현재의 <code>alert()</code> 한 번 대신, 입력을 마치고 나갈 때 해당 필드 아래에 고칠 방법을 보여주고 <code>aria-describedby</code>·<code>aria-invalid</code>로 연결합니다. 빈 필드를 그냥 지나가는 것만으로는 오류를 띄우지 않습니다.</li>
+      <li><code>Focusable Error Summary</code>: 제출이 막히면 상단 요약으로 포커스가 가고, 각 항목은 해당 필드로 이동하는 링크입니다.</li>
+      <li><code>Compact Control Semantics</code>: 관심 분야는 하나만 고르는 select 대신 여러 개를 고르는 checkbox 칩입니다. 체크 표시와 글자 굵기로도 선택이 보입니다(<code>Color Only</code>). <code>?pkg=</code> 값으로 칩을 미리 선택합니다(현재 사이트 링크 호환).</li>
+      <li><code>Submit Button Not Pre-Disabled</code> · <code>Submit Feedback</code>: 버튼은 항상 누를 수 있고, 처리 중에만 잠깁니다. 완료 시 제목으로 포커스를 옮기고 보낸 내용을 다시 보여줍니다.</li>
+      <li>impeccable <code>clarify</code>: 동의는 기본 해제, 처리 기간 약속(SLA)은 넣지 않았습니다. 진행 순서는 현재 사이트에 있는 문장("기간과 비용은 … 확인한 뒤 안내")만 사용했습니다.</li>
+      <li><code>Touch Target Size</code>: 칩·버튼·입력은 44–48px 높이, 칩 사이 8px 간격입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+(function(){
+  'use strict';
+  var form = document.getElementById('cf');
+  var summary = document.getElementById('summary');
+  var summaryList = document.getElementById('summary-list');
+  var done = document.getElementById('done');
+  var submitBtn = document.getElementById('submit');
+  var submitT = document.getElementById('submit-t');
+  var busyMsg = document.getElementById('busy-msg');
+  var chipsGroup = document.getElementById('chips');
+  var topicBoxes = form.querySelectorAll('input[name="topic"]');
+  var noneBox = form.querySelector('input[data-none]');
+  var msg = document.getElementById('f-msg');
+  var cnum = document.getElementById('c-num');
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  var rules = {
+    name:    {el: document.getElementById('f-name'), err: 'e-name', check: function(v){ return v.trim() ? '' : '이름을 입력해 주세요.'; }},
+    company: {el: document.getElementById('f-company'), err: 'e-company', check: function(v){ return v.trim() ? '' : '회사 이름을 입력해 주세요.'; }},
+    email:   {el: document.getElementById('f-email'), err: 'e-email', check: function(v){ v = v.trim(); if (!v) return '답장을 받으실 이메일을 입력해 주세요.'; return EMAIL.test(v) ? '' : '이메일 형식을 확인해 주세요. 예: name@company.co.kr'; }},
+    topic:   {el: chipsGroup, focusEl: topicBoxes[0], err: 'e-topic', check: function(){ return form.querySelector('input[name="topic"]:checked') ? '' : '관심 분야를 하나 이상 골라 주세요. 정하지 않았다면 "아직 정하지 않음"을 고르세요.'; }},
+    consent: {el: document.getElementById('f-consent'), err: 'e-consent', check: function(){ return document.getElementById('f-consent').checked ? '' : '문의 응대를 위해 개인정보 수집·이용 동의가 필요합니다.'; }}
+  };
+  var ICON = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 3.8v3.8M7 9.6v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+  function setErr(key, text){
+    var r = rules[key], p = document.getElementById(r.err);
+    if (text){ p.innerHTML = ICON + '<span></span>'; p.lastChild.textContent = text; p.classList.add('on'); r.el.setAttribute('aria-invalid','true'); }
+    else { p.textContent = ''; p.classList.remove('on'); r.el.removeAttribute('aria-invalid'); }
+    r.shown = !!text;
+  }
+  function validate(key){ var r = rules[key]; var t = r.check(r.el.value || ''); setErr(key, t); return t; }
+
+  ['name','company','email'].forEach(function(k){
+    var r = rules[k];
+    r.el.addEventListener('input', function(){ r.dirty = true; if (r.shown) validate(k); });
+    r.el.addEventListener('blur', function(){ if (r.dirty || r.shown) validate(k); });
+  });
+  topicBoxes.forEach(function(b){
+    b.addEventListener('change', function(){
+      if (b.checked){
+        if (b === noneBox){ topicBoxes.forEach(function(o){ if (o !== noneBox) o.checked = false; }); }
+        else { noneBox.checked = false; }
+      }
+      if (rules.topic.shown) validate('topic');
+    });
+  });
+  document.getElementById('f-consent').addEventListener('change', function(){ if (rules.consent.shown) validate('consent'); });
+  msg.addEventListener('input', function(){ cnum.textContent = msg.value.length.toLocaleString('ko-KR'); });
+
+  // ?pkg= prefill, compatible with existing site links (/ko/contact.html?pkg=...)
+  var pkg = new URLSearchParams(location.search).get('pkg');
+  if (pkg){ topicBoxes.forEach(function(b){ var p = (b.getAttribute('data-pkg')||'').split(' '); if (p.indexOf(pkg) > -1) b.checked = true; }); }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (submitBtn.getAttribute('aria-busy') === 'true') return;
+    var bad = [];
+    Object.keys(rules).forEach(function(k){ var t = validate(k); if (t) bad.push({k:k, t:t}); });
+    if (bad.length){
+      summaryList.innerHTML = '';
+      bad.forEach(function(b){
+        var li = document.createElement('li'), a = document.createElement('a');
+        var target = rules[b.k].focusEl || rules[b.k].el;
+        a.href = '#' + (target.id || 'g-topic');
+        a.textContent = b.t;
+        a.addEventListener('click', function(ev){ ev.preventDefault(); target.focus(); });
+        li.appendChild(a); summaryList.appendChild(li);
+      });
+      summary.classList.add('on');
+      summary.focus();
+      return;
+    }
+    summary.classList.remove('on');
+    submitBtn.setAttribute('aria-busy','true');
+    submitT.textContent = '보내는 중…';
+    busyMsg.textContent = '문의를 보내는 중입니다.';
+    setTimeout(function(){
+      var topics = Array.prototype.map.call(form.querySelectorAll('input[name="topic"]:checked'), function(b){ return b.value; });
+      document.getElementById('d-email-inline').textContent = rules.email.el.value.trim();
+      document.getElementById('d-company').textContent = rules.company.el.value.trim();
+      document.getElementById('d-topic').textContent = topics.join(', ');
+      document.getElementById('d-msg').textContent = msg.value.trim() || '(작성하지 않음)';
+      form.hidden = true;
+      done.classList.add('on');
+      busyMsg.textContent = '';
+      document.getElementById('done-h').focus();
+      submitBtn.removeAttribute('aria-busy');
+      submitT.textContent = '문의 보내기';
+    }, 700);
+  });
+
+  document.getElementById('again').addEventListener('click', function(){
+    form.reset(); cnum.textContent = '0';
+    Object.keys(rules).forEach(function(k){ setErr(k, ''); rules[k].dirty = false; });
+    done.classList.remove('on'); form.hidden = false;
+    rules.name.el.focus();
+  });
+})();
+</script>
+</body>
+</html>

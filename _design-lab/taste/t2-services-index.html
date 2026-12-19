@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<!--
+  Design Lab · 미감(taste) 예시 2 — 서비스 목록을 편집형 색인으로
+  Skills applied: design-taste-frontend (Taste Skill 2.6, subskills/index "Collections and indexes") + taste-copywriting
+  Rules followed:
+  1. "Skip card trios, badges, 01/02, uppercase mono labels": the 5-card grid becomes one index; no numbering, no card boxes, no "Services" eyebrow.
+  2. Index subskill: "If names form the composition, set them large… Keep a direct route by name." Service names are the largest thing in each row and are the link.
+  3. Type craft: three sizes per row at most (name / question / deliverable), tracking per size, text-wrap: balance, one ink at three strengths.
+  4. "Use space": rows separated by generous padding and a single 1px hairline at 14% navy (the brief asks for hairlines; the skill warns against heavy row rules, so they stay faint).
+  5. Copy: "One new fact per section", button names action + object, draft facts flagged for confirmation ("Tell visitors how to use a draft and what needs confirmation").
+  Motion: hover changes colour/fill only (nothing lifts); rows rise 16px once on first view; reduced motion and no-JS show everything.
+-->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미감 예시 2 · 서비스 색인 | Nex &amp; Bridge Design Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --navy:#00338D;--navy2:#001F5B;--navy3:#0A2463;--navylight:#E8EDF5;
+  --accent2:#0077C8;--accent3:#00A3E0;
+  --bg:#fff;--bg2:#F4F6FA;--bg3:#E8EDF5;--text:#1E293B;--text2:#475569;--text3:#7C8DB5;
+  --font:'Pretendard','DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --en:'DM Sans','Pretendard',sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --gut:clamp(20px,4.4vw,64px);
+  --hair:rgba(0,51,141,.14);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--text);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:3px;border-radius:2px}
+img{display:block;max-width:100%}
+
+/* ---------- Lab chrome ---------- */
+.lab-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px var(--gut);background:var(--bg2);font-size:13px;color:var(--text2);border-bottom:1px solid var(--hair)}
+.lab-bar a{color:var(--navy);font-weight:600;text-decoration:none}
+.lab-bar a:hover{text-decoration:underline;text-underline-offset:3px}
+.lab-title{max-width:1440px;margin:0 auto;padding:28px var(--gut) 0;font-size:15px;font-weight:700;color:var(--navy3)}
+.lab-now{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start;padding:16px var(--gut) 32px;max-width:1440px;margin:0 auto}
+.lab-now img{border:1px solid var(--hair);border-radius:6px}
+.lab-h{font-size:15px;font-weight:700;color:var(--navy3);margin-bottom:6px}
+.lab-now ul{list-style:none;font-size:14.5px;color:var(--text2);display:grid;gap:4px;max-width:68ch}
+.lab-now li::before{content:"–";color:var(--text3);margin-right:8px}
+.lab-split{padding:0 var(--gut);max-width:1440px;margin:0 auto;display:flex;align-items:baseline;gap:6px 12px;font-size:15px}
+.lab-split strong{white-space:nowrap;color:var(--navy3)}
+.lab-split p{color:var(--text2);font-size:14px}
+.lab-split::after{content:"";flex:1;border-top:1px solid var(--hair);transform:translateY(-4px)}
+
+/* ---------- Proposal ---------- */
+.proposal{margin-top:14px;border-top:1px solid var(--hair)}
+.wrap{max-width:1440px;margin:0 auto;padding:clamp(64px,9vw,128px) var(--gut) clamp(64px,8vw,112px)}
+.head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 64px;align-items:end;margin-bottom:clamp(40px,5vw,72px)}
+.head h2{font-size:clamp(32px,3.6vw,54px);line-height:1.18;letter-spacing:-.03em;color:var(--navy2);font-weight:700;text-wrap:balance;font-synthesis:none}
+.head p{font-size:17px;color:var(--text2);max-width:30em;line-height:1.7}
+
+.index{list-style:none;border-bottom:1px solid var(--hair)}
+.cols,.svc{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,4fr) minmax(0,3.4fr);gap:0 clamp(24px,3.2vw,56px)}
+.cols{padding:0 0 14px;font-size:14px;color:var(--text2);font-weight:500}
+.svc{align-items:baseline;position:relative;padding:clamp(28px,2.8vw,40px) 0;border-top:1px solid var(--hair);transition:background-color .25s}
+.svc::before{content:"";position:absolute;inset:0 calc(var(--gut) * -.5);background:var(--bg2);opacity:0;transition:opacity .25s;z-index:-1;border-radius:4px}
+.svc:hover::before{opacity:1}
+.svc{isolation:isolate}
+.name{font-size:clamp(22px,2vw,30px);line-height:1.22;letter-spacing:-.022em;font-weight:700;color:var(--navy2);text-wrap:balance}
+.name a{text-decoration:none;transition:color .2s}
+.name a::after{content:"";position:absolute;inset:0;z-index:0}
+.svc:hover .name a{color:var(--accent2)}
+.name a:focus-visible{outline:none}
+.name a:focus-visible::after{outline:2px solid var(--accent2);outline-offset:-2px;border-radius:4px}
+.q{font-size:clamp(17px,1.35vw,20px);line-height:1.5;font-weight:500;color:var(--text);text-wrap:pretty}
+.d{font-size:16px;line-height:1.65;color:var(--text2)}
+.d .lbl{display:none}
+.sub{grid-column:1/-1;margin-top:20px;position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;color:var(--text2)}
+.sub span{color:var(--text);font-weight:600}
+.sub a{text-decoration:underline;text-decoration-color:rgba(0,51,141,.28);text-underline-offset:4px;transition:text-decoration-color .2s,color .2s}
+.sub a:hover{color:var(--navy);text-decoration-color:var(--navy)}
+.core{font-size:14px;font-weight:500;color:var(--text2);display:block;margin-top:6px;letter-spacing:0}
+
+.close{margin-top:clamp(48px,6vw,88px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}
+.close p{font-size:clamp(20px,1.7vw,26px);font-weight:600;letter-spacing:-.015em;color:var(--navy2);max-width:26em;text-wrap:balance}
+.close .acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:6px;background:var(--navy);color:#fff;font-weight:700;font-size:16px;text-decoration:none;transition:background-color .2s}
+.btn:hover{background:var(--navy2)}
+.btn:active{transform:scale(.97)}
+.tlink{font-weight:600;font-size:16px;color:var(--navy);text-decoration:underline;text-decoration-color:rgba(0,51,141,.3);text-underline-offset:5px;transition:text-decoration-color .2s}
+.tlink:hover{text-decoration-color:var(--navy)}
+
+/* reveal: only when JS is present */
+@media (prefers-reduced-motion:no-preference){
+  .js .svc[data-r]{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease),transform .8s var(--ease),background-color .25s}
+  .js .svc[data-r].in{opacity:1;transform:none}
+}
+
+/* ---------- 미감 노트 ---------- */
+.notes{max-width:1440px;margin:0 auto;padding:48px var(--gut) 72px;border-top:1px solid var(--hair);display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
+.notes h2{font-size:20px;color:var(--navy3);letter-spacing:-.01em}
+.notes ol{padding-left:1.2em;display:grid;gap:10px;font-size:15px;color:var(--text2);max-width:72ch}
+.notes li strong{color:var(--text);font-weight:600}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1000px){
+  .head{grid-template-columns:minmax(0,1fr)}
+  .cols{display:none}
+  .svc{grid-template-columns:minmax(0,1fr);gap:12px}
+  .d .lbl{display:inline;color:var(--text);font-weight:600;margin-right:8px}
+  .svc::before{inset:0 -12px}
+}
+@media (max-width:760px){
+  .lab-now,.notes{grid-template-columns:minmax(0,1fr);gap:16px}
+  .lab-now img{max-width:260px}
+  .lab-split{flex-wrap:wrap}.lab-split::after{display:none}
+  .head h2{font-size:clamp(28px,8vw,36px)}
+  .head p{font-size:16px}
+  .name{font-size:23px}
+  .q{font-size:17px}
+  .d{font-size:15px}
+  .sub{margin-top:8px;font-size:14.5px;flex-direction:column;gap:6px}
+  .btn{width:100%;justify-content:center}
+  .close .acts{width:100%}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.className='js'</script>
+
+<div class="lab-bar"><span>Design Lab 예시 · 실제 사이트 미반영</span><a href="../index.html">Design Lab 목록으로</a></div>
+<h1 class="lab-title">미감 예시 2 · 서비스 목록</h1>
+
+<section class="lab-now" aria-labelledby="now-h">
+  <img src="t2-now.png" width="300" height="188" alt="현재 홈의 서비스 영역: SERVICES 소제목, 긴 제목, 3개와 2개로 나뉜 다섯 장의 카드">
+  <div>
+    <h2 class="lab-h" id="now-h">지금</h2>
+    <ul>
+      <li>대문자 영문 소제목 + 같은 모양의 카드 다섯 장(3 + 2). 카드마다 "자세히 보기"가 반복됩니다.</li>
+      <li>카드 제목과 설명이 비슷한 크기여서, 어떤 서비스가 내 문제에 맞는지 비교하려면 다섯 문단을 다 읽어야 합니다.</li>
+      <li>Snowflake 서비스는 카드 아래 별도 줄로 떨어져 있습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="lab-split"><strong>제안</strong><p>서비스 이름 · 답하는 질문 · 첫 결과물을 한 줄씩 비교하는 색인.</p></div>
+
+<div class="proposal">
+  <section class="wrap" aria-labelledby="svc-h">
+    <div class="head">
+      <h2 id="svc-h">필요한 서비스만 골라 시작합니다</h2>
+      <p>모든 서비스를 한 번에 도입할 필요는 없습니다. 과제와 기존 시스템을 검토해 수행 범위를 정합니다.</p>
+    </div>
+
+    <div class="cols" aria-hidden="true"><span>서비스</span><span>답하는 질문</span><span>첫 결과물</span></div>
+    <ul class="index">
+      <li class="svc" data-r>
+        <h3 class="name"><a href="https://nexenbridge.com/ko/services/platform-assessment.html">AI 전략·아키텍처</a></h3>
+        <p class="q">어떤 업무에 AI를 먼저 적용하고, 어디서 누가 운영할까?</p>
+        <p class="d"><span class="lbl">첫 결과물</span>AI 적용 후보 업무와 우선순위 평가, 목표 아키텍처와 구축 로드맵</p>
+      </li>
+      <li class="svc" data-r>
+        <h3 class="name"><a href="https://nexenbridge.com/ko/services/knowledge.html">Enterprise Knowledge Engineering</a><span class="core">핵심 서비스</span></h3>
+        <p class="q">AI가 우리 회사의 용어와 판단 기준을 그대로 적용하게 하려면?</p>
+        <p class="d"><span class="lbl">첫 결과물</span>핵심 업무 개념과 관계(Business Ontology), <span style="white-space:nowrap">판단 조건·예외</span>를 정리한 Business Rules</p>
+      </li>
+      <li class="svc" data-r>
+        <h3 class="name"><a href="https://nexenbridge.com/ko/services/data-platform.html">데이터 플랫폼·엔지니어링</a></h3>
+        <p class="q">SAP와 업무 시스템의 데이터를 분석과 AI가 같은 기준으로 쓰려면?</p>
+        <p class="d"><span class="lbl">첫 결과물</span>데이터 단위·관계·이력과 지표 계산 기준을 정의한 데이터 모델과 시맨틱 정의</p>
+        <p class="sub"><span>Snowflake Services</span>
+          <a href="https://nexenbridge.com/ko/services/snowflake/data-foundation.html">AI-Ready Data Foundation</a>
+          <a href="https://nexenbridge.com/ko/services/snowflake/sap-migration.html">SAP to Snowflake Migration</a>
+          <a href="https://nexenbridge.com/ko/services/snowflake/data-engineering.html">Data Engineering &amp; Integration</a>
+          <a href="https://nexenbridge.com/ko/services/snowflake/managed-services.html">FinOps &amp; Managed Services</a>
+        </p>
+      </li>
+      <li class="svc" data-r>
+        <h3 class="name"><a href="https://nexenbridge.com/ko/services/solution.html">Agentic Analytics &amp; Applications</a></h3>
+        <p class="q">현황 보고를 넘어 원인과 전망, 대안까지 보려면?</p>
+        <p class="d"><span class="lbl">첫 결과물</span>반복되는 분석 질문과 필요한 근거, 검토·승인 범위를 정리한 의사결정 과제 정의</p>
+      </li>
+      <li class="svc" data-r>
+        <h3 class="name"><a href="https://nexenbridge.com/ko/services/agentops.html">AgentOps &amp; Managed Operations</a></h3>
+        <p class="q">PoC가 끝난 뒤에도 Agent를 믿고 운영하려면?</p>
+        <p class="d"><span class="lbl">첫 결과물</span>평가 세트와 평가 지표, 배포 승인 조건</p>
+      </li>
+    </ul>
+
+    <div class="close">
+      <p>어디서 시작할지 정하기 어렵다면, 지금 과제부터 알려주세요.</p>
+      <div class="acts">
+        <a class="btn" href="https://nexenbridge.com/ko/contact.html">과제 상담하기</a>
+        <a class="tlink" href="https://nexenbridge.com/ko/services/">서비스 전체 보기</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="notes" aria-labelledby="notes-h">
+  <h2 id="notes-h">미감 노트</h2>
+  <ol>
+    <li><strong>카드 다섯 장 → 색인 한 개.</strong> 상자·그림자·반복 링크를 없애고, 같은 세로줄(이름 / 질문 / 첫 결과물)로 맞춰 위아래로 비교되게 했습니다.</li>
+    <li><strong>이름이 구성.</strong> 서비스 이름이 각 줄에서 가장 크고 그 자체가 링크입니다(줄 전체 클릭 가능). "자세히 보기"는 지웠습니다.</li>
+    <li><strong>세 단계 위계.</strong> 이름 30px·700 / 질문 20px·500 / 결과물 16px·보조색. 한 줄 안에서 크기는 세 가지만 씁니다.</li>
+    <li><strong>공간으로 구분.</strong> 줄 사이는 넉넉한 여백과 14% 농도의 1px 선 하나. 번호(01/02), 뱃지, 대문자 소제목은 쓰지 않았습니다. "핵심 서비스"는 뱃지 대신 이름 아래 작은 글자입니다.</li>
+    <li><strong>하위 서비스는 제자리에.</strong> Snowflake 네 가지는 데이터 플랫폼 줄 안에 붙였습니다.</li>
+    <li><strong>휴대폰.</strong> 세로줄 머리글을 숨기고 각 줄을 이름 → 질문 → "첫 결과물" 순으로 쌓습니다. 이름은 23px로 유지해 위계가 무너지지 않습니다.</li>
+    <li><strong>확인 필요.</strong> "답하는 질문"과 "첫 결과물"은 각 서비스 페이지의 시작 질문과 수행 범위 첫 항목에서 옮겼습니다. 실제 계약 산출물과 맞는지 확인한 뒤 반영해야 합니다.</li>
+  </ol>
+</section>
+
+<script>
+(function(){
+  var rows=document.querySelectorAll('.svc[data-r]');
+  if(!('IntersectionObserver' in window)){rows.forEach(function(r){r.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var i=[].indexOf.call(rows,e.target);e.target.style.transitionDelay=(i%5)*70+'ms';e.target.classList.add('in');setTimeout(function(t){t.style.transitionDelay=''}.bind(null,e.target),1200);io.unobserve(e.target);}})},{rootMargin:'0px 0px -8% 0px'});
+  rows.forEach(function(r){io.observe(r)});
+})();
+</script>
+</body>
+</html>

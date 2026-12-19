@@ -1,0 +1,295 @@
+<!--
+  Design Lab · UX 예시 U3 — 공급안 비교 패널 (decision comparison, 가상 사례)
+  Skills applied:
+   - ui-ux-pro-max
+     1. "Color Only" (ux · Accessibility) + charts.csv "Compare Categories" a11y note: 모든 차이는 부호(+/−)·화살표·"유리/불리/같음" 글자로 표시하고 색은 보조로만.
+     2. "Compact Control Semantics" + "Keyboard Navigation": 손실 단가 선택은 네이티브 radio 그룹(fieldset/legend)으로 만든 segmented control. 화살표 키로 변경, focus ring 유지.
+     3. "Contextual Live Badge Updates": 단가를 바꾸면 결론 문장 하나만 role="status"로 알림.
+     4. "Number Formatting": 단위(개·만 원)를 숫자 옆에 항상 붙이고, 부호를 명시.
+     5. "Table Handling" + "Deep Linking": 좁은 화면에서도 표가 깨지지 않게 열 폭을 줄이고, 선택한 단가는 #p=3 형태로 공유 가능.
+   - impeccable clarify.md / critique-rubric.md: 결론을 맨 위 한 문장으로(Visual hierarchy), 계산식을 같은 화면에 두어 다른 페이지를 기억할 필요 없음(Working memory / Context switch).
+  Data: /ko/solutions/supply-priority-case.html 의 가정(개당 공헌이익 A 8만 원·B 2.8만 원, 기초 재고 각 20개, 교체비 16만 원, 손실 단가 2만 원)만 사용.
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U3 · 공급안 비교 패널 (가상 사례) | Design Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--navy:#00338D;--navy2:#001F5B;--navy3:#0A2463;--navylight:#E8EDF5;--accent2:#0077C8;--accent3:#00A3E0;--gold:#C69214;--red:#C8102E;--green:#0B8A5A;--bg:#fff;--bg2:#F4F6FA;--bg3:#E8EDF5;--text:#1E293B;--text2:#475569;--text3:#5B6B8C;--line:#D5DCE8;--focus:#0077C8}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.6;font-size:16px;word-break:keep-all}
+a{color:var(--navy)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
+.lab-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem clamp(1rem,4vw,3rem);background:var(--navy2);color:#fff;font-size:.8rem}
+.lab-bar a{color:#fff}
+.lab-bar a:focus-visible{outline-color:#fff}
+.brand{padding:1.1rem clamp(1rem,4vw,3rem);border-bottom:1px solid var(--line)}
+.logo{font-family:'DM Sans',sans-serif;font-weight:700;font-size:1.25rem;color:var(--navy);text-decoration:none}
+.logo span{font-weight:300;color:var(--accent2)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(1rem,4vw,3rem)}
+header.intro{padding:clamp(2rem,5vw,3rem) 0 1.5rem}
+.eyebrow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.78rem;font-weight:700;letter-spacing:.06em;color:var(--accent2)}
+.hypo{display:inline-block;font-size:.75rem;font-weight:700;color:#7A5A0B;background:#FBF4E2;border:1px solid #E9D49C;border-radius:4px;padding:.05rem .45rem;letter-spacing:0}
+h1{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.3;color:var(--navy2);margin:.5rem 0 .6rem;letter-spacing:-.02em}
+.lead{color:var(--text2);max-width:46rem}
+.panel{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:2rem}
+.panel-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.5rem;align-items:end;padding:clamp(1.1rem,3vw,1.75rem);background:var(--bg2);border-bottom:1px solid var(--line)}
+.verdict-label{font-size:.78rem;font-weight:700;color:var(--text3);margin-bottom:.25rem}
+.verdict{font-size:clamp(1.1rem,2.2vw,1.4rem);font-weight:700;color:var(--navy2);line-height:1.45}
+.verdict .num{font-family:'JetBrains Mono',monospace;font-weight:500}
+.verdict-sub{font-size:.88rem;color:var(--text2);margin-top:.3rem}
+fieldset.seg{border:0;min-width:0}
+.seg legend{font-size:.82rem;font-weight:700;color:var(--navy2);margin-bottom:.4rem}
+.seg-help{font-size:.78rem;color:var(--text3);margin-top:.4rem;max-width:22rem}
+.seg-row{display:inline-flex;background:#fff;border:1px solid #9AA8C3;border-radius:10px;padding:3px;gap:3px}
+.seg-row label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:5.6rem;min-height:44px;padding:.3rem .8rem;border-radius:7px;cursor:pointer;font-weight:700;font-size:.92rem;color:var(--text2);transition:background-color .15s ease,color .15s ease}
+.seg-row label small{font-size:.68rem;font-weight:600;color:inherit;opacity:.85}
+.seg-row input{position:absolute;opacity:0;width:1px;height:1px}
+.seg-row label:hover{background:var(--navylight)}
+.seg-row label:has(input:checked){background:var(--navy);color:#fff}
+.seg-row label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.plans{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.plan{padding:clamp(1rem,2.5vw,1.5rem) clamp(1.1rem,3vw,1.75rem)}
+.plan + .plan{border-left:1px solid var(--line)}
+.plan-name{font-size:.82rem;font-weight:700;color:var(--text3)}
+.plan h2{font-size:1.1rem;color:var(--navy2);margin:.1rem 0 .6rem}
+.hours{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-bottom:.4rem}
+.hours span{height:26px;border-radius:4px;display:grid;place-items:center;font-size:.72rem;font-weight:700}
+.h-a{background:var(--navy);color:#fff}
+.h-b{background:#B9D3EE;color:var(--navy2)}
+.h-c{background:repeating-linear-gradient(135deg,#fff 0 4px,#C7CFDD 4px 6px);color:var(--text2);border:1px solid #C7CFDD}
+.alloc{font-size:.82rem;color:var(--text2)}
+.profit{margin-top:.9rem;display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap}
+.profit .k{font-size:.82rem;color:var(--text3);font-weight:600;width:100%}
+.profit .v{font-family:'JetBrains Mono',monospace;font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:500;color:var(--navy2);letter-spacing:-.02em}
+.profit .u{font-size:.9rem;color:var(--text2)}
+.profit .better{font-size:.75rem;font-weight:700;color:var(--green);border:1px solid rgba(11,138,90,.4);background:rgba(11,138,90,.07);border-radius:999px;padding:.05rem .55rem}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+caption{text-align:left;font-size:.82rem;font-weight:700;color:var(--navy2);padding:1rem clamp(1.1rem,3vw,1.75rem) .4rem}
+th,td{padding:.7rem clamp(.5rem,1.5vw,1rem);border-top:1px solid var(--line);text-align:right;vertical-align:middle}
+th:first-child,td:first-child{text-align:left;padding-left:clamp(1.1rem,3vw,1.75rem)}
+th:last-child,td:last-child{padding-right:clamp(1.1rem,3vw,1.75rem)}
+thead th{font-size:.78rem;font-weight:700;color:var(--text3);background:#fff;border-top:0}
+tbody th{font-weight:600;color:var(--text)}
+tbody th small{display:block;font-weight:500;font-size:.75rem;color:var(--text3)}
+td.n{font-family:'JetBrains Mono',monospace;font-size:.88rem;white-space:nowrap}
+tr.group th{background:var(--bg2);font-size:.75rem;font-weight:700;color:var(--text3);letter-spacing:.04em;padding-top:.45rem;padding-bottom:.45rem}
+tr.total th,tr.total td{border-top:2px solid var(--navy2);font-weight:700}
+tr.total td.n{font-size:1rem}
+.d{display:inline-flex;align-items:center;justify-content:flex-end;gap:.35rem;white-space:nowrap}
+.d .val{font-family:'JetBrains Mono',monospace;font-size:.88rem}
+.d .tag{display:inline-flex;align-items:center;gap:.2rem;font-size:.72rem;font-weight:700;border-radius:4px;padding:.05rem .35rem;border:1px solid}
+.d.good{color:var(--green)}
+.d.good .tag{background:rgba(11,138,90,.07);border-color:rgba(11,138,90,.4)}
+.d.bad{color:var(--red)}
+.d.bad .tag{background:rgba(200,16,46,.06);border-color:rgba(200,16,46,.4)}
+.d.same{color:var(--text3)}
+.d.same .tag{border-color:var(--line)}
+.flash{animation:fl .35s ease-out}
+@keyframes fl{from{opacity:.35;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.formula{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;padding:clamp(1.1rem,3vw,1.75rem);background:#fff;border-top:1px solid var(--line);font-size:.88rem;color:var(--text2)}
+.formula h3{font-size:.9rem;color:var(--navy2);margin-bottom:.5rem}
+.formula code{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--navy2);background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:.55rem .7rem;display:block;line-height:1.7;white-space:normal}
+.formula p strong{white-space:nowrap}
+.formula ul{padding-left:1.1rem;display:grid;gap:.25rem}
+.formula p + p,.formula code + p{margin-top:.5rem}
+.src{font-size:.8rem;color:var(--text3);margin:-1rem 0 2.5rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ux-check{border-top:1px solid var(--line);background:var(--bg2);padding:2.5rem 0 3rem}
+.ux-check h2{font-size:1.05rem;color:var(--navy2);margin-bottom:.8rem}
+.ux-check ul{display:grid;gap:.45rem;padding-left:1.1rem;color:var(--text2);font-size:.88rem;max-width:56rem}
+.ux-check code{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 .3rem}
+@media (max-width:820px){
+  .panel-top{grid-template-columns:1fr}
+  .formula{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .plans{grid-template-columns:1fr}
+  .plan + .plan{border-left:0;border-top:1px solid var(--line)}
+  .seg-row{display:flex}
+  .seg-row label{flex:1;min-width:0}
+  table{font-size:.84rem}
+  td.n,.d .val{font-size:.8rem}
+  .d{flex-direction:column;align-items:flex-end;gap:.1rem}
+  tbody th small{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .flash{animation:none}
+  .seg-row label{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="lab-bar"><span>Design Lab 예시 · 실제 사이트 미반영</span><a href="../index.html">← Design Lab 목록</a></div>
+<div class="brand"><a class="logo" href="https://nexenbridge.com/ko/">Nex <span>&amp;</span> Bridge</a></div>
+
+<main class="wrap">
+  <header class="intro">
+    <p class="eyebrow">공급계획 시뮬레이터 · 비교 패널 <span class="hypo">가상 사례</span></p>
+    <h1>B의 2시간을 A로 옮기면 무엇이 달라질까요?</h1>
+    <p class="lead">같은 라인, 정규 8시간. 신제품 A는 출시일에 80개가 필요하고 B 고객은 120개를 기다립니다. 두 배정안을 나란히 놓고 항목마다 무엇이 늘고 줄었는지 비교합니다.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="verdict-label">
+    <div class="panel-top">
+      <div>
+        <p class="verdict-label" id="verdict-label">결론</p>
+        <p class="verdict" id="verdict" role="status" aria-atomic="true">B의 2시간을 A로 옮기면 주간 비교이익이 <span class="num">8</span>만 원 많습니다.</p>
+        <p class="verdict-sub" id="verdict-sub">A 출시 물량 80개를 채우는 대신 B 40개가 더 늦어집니다.</p>
+      </div>
+      <form id="pform" onsubmit="return false">
+        <fieldset class="seg" aria-describedby="seg-help">
+          <legend>A 부족·B 지연 손실 (개당)</legend>
+          <div class="seg-row">
+            <label><input type="radio" name="p" value="1">1만 원</label>
+            <label><input type="radio" name="p" value="2" checked>2만 원<small>사례 기준</small></label>
+            <label><input type="radio" name="p" value="3">3만 원</label>
+          </div>
+          <p class="seg-help" id="seg-help">사례 페이지와 같이 A 부족과 B 지연에 같은 단가를 적용합니다.</p>
+        </fieldset>
+      </form>
+    </div>
+
+    <div class="plans">
+      <div class="plan">
+        <p class="plan-name">안 1</p>
+        <h2>기존 배정</h2>
+        <div class="hours" aria-hidden="true"><span class="h-a">A</span><span class="h-a">A</span><span class="h-a">A</span><span class="h-a">A</span><span class="h-c">교체</span><span class="h-b">B</span><span class="h-b">B</span><span class="h-b">B</span></div>
+        <p class="alloc">A 4시간 · 교체 1시간 · B 3시간</p>
+        <p class="profit"><span class="k">주간 비교이익</span><span class="v" id="pv-base">568</span><span class="u">만 원</span><span class="better" id="bt-base" hidden>더 유리</span></p>
+      </div>
+      <div class="plan">
+        <p class="plan-name">안 2</p>
+        <h2>B의 2시간을 A로</h2>
+        <div class="hours" aria-hidden="true"><span class="h-a">A</span><span class="h-a">A</span><span class="h-a">A</span><span class="h-a">A</span><span class="h-a">A</span><span class="h-a">A</span><span class="h-c">교체</span><span class="h-b">B</span></div>
+        <p class="alloc">A 6시간 · 교체 1시간 · B 1시간</p>
+        <p class="profit"><span class="k">주간 비교이익</span><span class="v" id="pv-alt">576</span><span class="u">만 원</span><span class="better" id="bt-alt">더 유리</span></p>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>항목별 비교 · 차이는 "안 2 − 안 1"</caption>
+        <thead><tr><th scope="col">항목</th><th scope="col">기존 배정</th><th scope="col">2시간 이동</th><th scope="col">차이</th></tr></thead>
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="4">출하</th></tr>
+          <tr><th scope="row">A 출하<small>출시 목표 80개</small></th><td class="n">60개</td><td class="n">80개</td><td><span class="d good"><span class="val">+20개</span><span class="tag">▲ 유리</span></span></td></tr>
+          <tr><th scope="row">B 출하<small>주문 120개</small></th><td class="n">80개</td><td class="n">40개</td><td><span class="d bad"><span class="val">−40개</span><span class="tag">▼ 불리</span></span></td></tr>
+          <tr><th scope="row">A 출시 부족</th><td class="n">20개</td><td class="n">0개</td><td><span class="d good"><span class="val">−20개</span><span class="tag">▼ 유리</span></span></td></tr>
+          <tr><th scope="row">B 납기 지연</th><td class="n">40개</td><td class="n">80개</td><td><span class="d bad"><span class="val">+40개</span><span class="tag">▲ 불리</span></span></td></tr>
+          <tr class="group"><th scope="rowgroup" colspan="4">금액 (만 원)</th></tr>
+          <tr><th scope="row">출하 공헌이익</th><td class="n">704</td><td class="n">752</td><td><span class="d good"><span class="val">+48</span><span class="tag">▲ 유리</span></span></td></tr>
+          <tr><th scope="row">교체비</th><td class="n">−16</td><td class="n">−16</td><td><span class="d same"><span class="val">0</span><span class="tag">= 같음</span></span></td></tr>
+          <tr><th scope="row">A 부족 손실</th><td class="n" id="c-ash-base">−40</td><td class="n" id="c-ash-alt">0</td><td id="d-ash"><span class="d good"><span class="val">+40</span><span class="tag">▲ 유리</span></span></td></tr>
+          <tr><th scope="row">B 지연 비용</th><td class="n" id="c-bd-base">−80</td><td class="n" id="c-bd-alt">−160</td><td id="d-bd"><span class="d bad"><span class="val">−80</span><span class="tag">▼ 불리</span></span></td></tr>
+          <tr class="total"><th scope="row">주간 비교이익</th><td class="n" id="c-tot-base">568</td><td class="n" id="c-tot-alt">576</td><td id="d-tot"><span class="d good"><span class="val">+8</span><span class="tag">▲ 유리</span></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="formula">
+      <div>
+        <h3>계산 방법</h3>
+        <code>주간 비교이익 = 출하 공헌이익 − 교체비 − 손실 단가 × (A 부족 + B 지연)</code>
+        <p>기존 배정: 704 − 16 − 단가 × (20 + 40) = <strong>688 − 60 × 단가</strong><br>2시간 이동: 752 − 16 − 단가 × (0 + 80) = <strong>736 − 80 × 단가</strong></p>
+        <p>두 안의 차이는 <strong>48 − 20 × 단가</strong>(만 원)입니다. 단가가 <strong>2.4만 원</strong>보다 작으면 2시간 이동이, 크면 기존 배정이 유리합니다.</p>
+      </div>
+      <div>
+        <h3>사용한 가정 (사례 페이지와 같음)</h3>
+        <ul>
+          <li>A는 시간당 10개, 개당 공헌이익 8만 원</li>
+          <li>B는 시간당 20개, 개당 공헌이익 2.8만 원</li>
+          <li>기초 재고 A·B 각 20개, 교체비 16만 원</li>
+          <li>2만 원 결과(568·576만 원)는 사례 페이지 값과 같습니다. 1·3만 원은 같은 식에 단가만 바꾼 값입니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <p class="src">출처: <a href="https://nexenbridge.com/ko/solutions/supply-priority-case.html">공급 우선순위 사례</a>의 가상 데이터. 실제 고객 데이터가 아닙니다.</p>
+</main>
+
+<section class="ux-check" aria-labelledby="ux-h">
+  <div class="wrap">
+    <h2 id="ux-h">UX 체크 — 이 예시에 적용한 규칙</h2>
+    <ul>
+      <li><code>Color Only</code> (ui-ux-pro-max · Accessibility): 모든 차이에 부호(+/−), 화살표(▲▼=), "유리·불리·같음" 글자를 함께 씁니다. 녹색·빨강은 보조입니다. 비용 행은 숫자가 늘어도 "불리"로 읽히도록 방향과 판정을 분리했습니다.</li>
+      <li><code>Compact Control Semantics</code> · <code>Keyboard Navigation</code>: 손실 단가 선택은 실제 radio 그룹입니다. Tab으로 들어가 화살표로 바꾸며, 선택된 칸은 색 반전과 함께 보이는 focus ring이 있습니다.</li>
+      <li><code>Contextual Live Badge Updates</code>: 단가를 바꾸면 맨 위 결론 문장 하나만 화면낭독기에 다시 읽힙니다.</li>
+      <li><code>Number Formatting</code>: 모든 숫자 옆에 단위(개·만 원)와 부호를 붙였습니다. 차이 열의 기준("안 2 − 안 1")은 표 제목에 적었습니다.</li>
+      <li><code>Deep Linking</code>: 고른 단가가 주소(<code>#p=3</code>)에 남아 같은 비교 화면을 공유할 수 있습니다.</li>
+      <li><code>Table Handling</code>: 390px에서는 두 안을 위아래로 쌓고, 표의 보조 설명을 숨기고 차이 칸을 두 줄로 바꿔 가로 스크롤 없이 읽힙니다.</li>
+      <li>impeccable <code>critique</code> (Working memory · Context switch): 계산식과 가정을 같은 화면에 두어, 결과가 뒤집히는 이유(2.4만 원)를 바로 확인할 수 있습니다. 1·3만 원 결과는 사례의 식에서만 나온 값입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+(function(){
+  'use strict';
+  var form = document.getElementById('pform');
+  var radios = form.querySelectorAll('input[name="p"]');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var $ = function(id){ return document.getElementById(id); };
+
+  function fmt(n){ // signed, with true minus sign
+    if (n === 0) return '0';
+    var s = Math.abs(n).toLocaleString('ko-KR', {maximumFractionDigits:1});
+    return (n > 0 ? '+' : '−') + s;
+  }
+  function neg(n){ return n === 0 ? '0' : '−' + Math.abs(n).toLocaleString('ko-KR'); }
+  function delta(n){ // for money rows: positive = better
+    var cls = n > 0 ? 'good' : (n < 0 ? 'bad' : 'same');
+    var tag = n > 0 ? '▲ 유리' : (n < 0 ? '▼ 불리' : '= 같음');
+    return '<span class="d ' + cls + '"><span class="val">' + fmt(n) + '</span><span class="tag">' + tag + '</span></span>';
+  }
+  function flash(el){
+    if (reduce.matches) return;
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  function render(p, announce){
+    var ashBase = 20 * p, bdBase = 40 * p, bdAlt = 80 * p;
+    var base = 704 - 16 - ashBase - bdBase;  // 688 - 60p
+    var alt  = 752 - 16 - 0 - bdAlt;         // 736 - 80p
+    var diff = alt - base;                   // 48 - 20p
+    $('c-ash-base').textContent = neg(ashBase);
+    $('c-ash-alt').textContent = '0';
+    $('c-bd-base').textContent = neg(bdBase);
+    $('c-bd-alt').textContent = neg(bdAlt);
+    $('c-tot-base').textContent = base; $('c-tot-alt').textContent = alt;
+    $('d-ash').innerHTML = delta(ashBase);          // alt avoids the A shortage loss
+    $('d-bd').innerHTML = delta(bdBase - bdAlt);    // alt pays more delay cost
+    $('d-tot').innerHTML = delta(diff);
+    $('pv-base').textContent = base; $('pv-alt').textContent = alt;
+    $('bt-base').hidden = !(base > alt); $('bt-alt').hidden = !(alt > base);
+    var v = $('verdict');
+    if (diff > 0) v.innerHTML = 'B의 2시간을 A로 옮기면 주간 비교이익이 <span class="num">' + diff + '</span>만 원 많습니다.';
+    else if (diff < 0) v.innerHTML = '기존 배정을 유지하는 편이 주간 비교이익이 <span class="num">' + (-diff) + '</span>만 원 많습니다.';
+    else v.textContent = '두 안의 주간 비교이익이 같습니다.';
+    $('verdict-sub').textContent = diff >= 0
+      ? 'A 출시 물량 80개를 채우는 대신 B 40개가 더 늦어집니다.'
+      : '손실 단가가 2.4만 원을 넘으면, B를 40개 더 늦추는 비용이 A 20개를 더 보내는 이득보다 커집니다.';
+    if (announce){ ['pv-base','pv-alt','d-tot','d-ash','d-bd'].forEach(function(id){ flash($(id)); }); }
+  }
+  form.addEventListener('change', function(e){
+    if (e.target.name !== 'p') return;
+    var p = +e.target.value;
+    history.replaceState(null, '', '#p=' + p);
+    render(p, true);
+  });
+  function fromHash(){
+    var m = /p=([123])/.exec(location.hash);
+    if (m){ radios.forEach(function(r){ r.checked = r.value === m[1]; }); render(+m[1], false); }
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>

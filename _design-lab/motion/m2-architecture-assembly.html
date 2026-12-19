@@ -1,0 +1,271 @@
+<!--
+  Design Lab · Motion 02 — 아키텍처 조립 (scroll, pinned, scrub)
+
+  Skills applied
+  - gsap-scrolltrigger / gsap-timeline / gsap-core (GreenSock official)
+  - gsap-performance (GreenSock official)
+  - emil-animate / emil-choreograph (Emil Kowalski)
+
+  Rules followed
+  1. [gsap-scrolltrigger] ScrollTrigger sits on the top-level timeline only (never on child tweens);
+     the section is pinned and its CHILDREN animate (the pinned element itself never moves); scrub:0.6;
+     no snap, so the page never scroll-jacks the reader.
+  2. [gsap-core] gsap.matchMedia(): the whole scroll build only exists under (prefers-reduced-motion:
+     no-preference); under "reduce" or without JS the finished stack and all five step texts are shown statically.
+  3. [emil-choreograph] Order carries meaning (cause → effect: data first, then knowledge, then agents),
+     so layers SEQUENCE bottom-up with a slight overlap; connector lines draw as the hand-off between layers;
+     chips stagger with shrinking gaps (non-uniform); the side label is decoration, fade only.
+  4. [emil-animate] Entrances use ease-out (power2.out / power3.out), never ease-in; start from
+     y:24 + opacity 0, never scale(0); step text swaps with a 220ms opacity transition, not a scrubbed crossfade.
+  5. [gsap-performance] Only transform (y, scaleY) and opacity animate; lines are scaleY'd divs, not height.
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion 02 · 아키텍처 조립 — Nex &amp; Bridge Design Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --navy:#00338D;--navy2:#001F5B;--navy3:#0A2463;--navylight:#E8EDF5;
+  --accent2:#0077C8;--accent3:#00A3E0;--gold:#C69214;
+  --bg:#fff;--bg2:#F4F6FA;--bg3:#E8EDF5;--text:#1E293B;--text2:#475569;--text3:#7C8DB5;
+  --line:#D6DEEA;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,"DM Sans",system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.6;word-break:keep-all}
+a{color:var(--navy)}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:3px;border-radius:4px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.en{font-family:"DM Sans",Pretendard,sans-serif}
+
+.lab-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 24px;background:var(--navy2);color:#fff;font-size:13px}
+.lab-bar a{color:#fff;text-decoration:none}
+.lab-bar a:hover{text-decoration:underline}
+.lab-note{opacity:.85}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.head{padding:40px 0 28px}
+.logo{font-family:"DM Sans",sans-serif;font-weight:700;color:var(--navy);font-size:18px}
+.logo span{font-weight:300;color:var(--accent2)}
+.eyebrow{margin:24px 0 6px;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2)}
+h1{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.3;letter-spacing:-.02em;color:var(--navy2)}
+.lede{margin:10px 0 0;color:var(--text2);max-width:640px}
+
+/* assembly */
+.assembly{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.asm-inner{max-width:1180px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center}
+.counter{display:none;font-size:13px;color:var(--text2);margin-bottom:14px}
+.counter b{color:var(--navy2);font-weight:500}
+.rail{display:none;gap:6px;margin-bottom:22px}
+.rail i{display:block;height:3px;flex:1;background:var(--line);border-radius:2px;overflow:hidden;position:relative}
+.rail i::after{content:"";position:absolute;inset:0;background:var(--navy);transform:scaleX(0);transform-origin:left;transition:transform 240ms var(--ease-out)}
+.rail i.on::after{transform:scaleX(1)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.steps li h3{margin:0 0 6px;font-size:22px;line-height:1.35;color:var(--navy2);letter-spacing:-.01em}
+.steps li .n{display:block;font-size:12px;color:var(--accent2);font-weight:500;margin-bottom:4px}
+.steps li p{margin:0;color:var(--text2);font-size:16px;max-width:440px}
+
+.diagram{position:relative;max-width:620px;width:100%;justify-self:end}
+.slot{position:relative;border-radius:12px}
+.layer{position:relative;border-radius:12px;padding:14px 18px;will-change:transform,opacity}
+.layer .t{font-weight:600;font-size:16px;line-height:1.3}
+.layer .s{font-size:13px;margin-top:2px}
+.L-apps{background:var(--navy2);color:#fff}
+.L-apps .s{color:#C9D5EA}
+.L-coord{background:var(--navy);color:#fff}
+.L-coord .s{color:#D4DEF0}
+.agents{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.agent{background:#fff;border:1.5px solid var(--navy);border-radius:12px;padding:12px 14px;will-change:transform,opacity}
+.agent .t{font-weight:600;font-size:14px;color:var(--navy2);line-height:1.3}
+.agent .s{font-size:12px;color:var(--text2);margin-top:2px}
+.L-found{background:#fff;border:1px solid var(--line)}
+.L-found .t{color:var(--navy2)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.chip{background:var(--navylight);color:var(--navy3);border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600;text-align:center;will-change:transform,opacity}
+.L-data{background:var(--bg3);color:var(--navy3)}
+.L-data .s{color:var(--text2)}
+.slot-agents,.slot-found{border-radius:12px}
+
+.conn{position:relative;height:30px}
+.conn i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--navy);opacity:.55;transform-origin:50% 100%;will-change:transform}
+.conn .note{position:absolute;left:calc(50% + 12px);max-width:calc(33.33% - 24px);top:50%;transform:translateY(-50%);font-size:12px;line-height:1.3;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conn-tall{height:38px}
+
+.after{padding:64px 0 80px}
+.after h2{margin:0 0 8px;font-size:22px;color:var(--navy2)}
+.after p{margin:0;color:var(--text2);max-width:640px}
+.spec{margin-top:28px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.spec div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--text2)}
+.spec b{display:block;color:var(--navy2);margin-bottom:2px}
+
+/* animated mode (added by JS only when motion is allowed) */
+.is-anim .assembly{height:100vh;overflow:hidden}
+.is-anim .asm-inner{height:100%;padding-top:32px;padding-bottom:32px}
+.is-anim .counter{display:block}
+.is-anim .rail{display:flex}
+.is-anim .steps{display:grid;gap:0}
+.is-anim .steps li{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity 220ms ease,visibility 0s 220ms}
+.is-anim .steps li.on{opacity:1;visibility:visible;transition:opacity 220ms ease,visibility 0s}
+.is-anim .slot{outline:1.5px dashed #C3CDDE;outline-offset:-1px}
+.is-anim .slot-agents,.is-anim .slot-found{outline:none}
+.is-anim .agent-slot{outline:1.5px dashed #C3CDDE;outline-offset:-1px;border-radius:12px}
+
+@media (max-width:860px){
+  .wrap{padding:0 16px}
+  .lab-bar{padding:10px 16px;font-size:12px}
+  .head{padding:26px 0 20px}
+  .asm-inner{grid-template-columns:1fr;gap:20px;padding:28px 16px}
+  .is-anim .asm-inner{align-content:start;padding-top:20px;padding-bottom:16px}
+  .steps li h3{font-size:18px}
+  .steps li p{font-size:14px}
+  .rail{margin-bottom:12px}
+  .counter{margin-bottom:8px}
+  .diagram{justify-self:stretch;max-width:none}
+  .layer{padding:9px 12px;border-radius:10px}
+  .layer .t{font-size:14px}
+  .layer .s{font-size:11.5px}
+  .agents{gap:6px}
+  .agent{padding:8px 8px;border-radius:10px}
+  .agent .t{font-size:12px}
+  .agent .s{font-size:11px}
+  .chips{gap:5px;margin-top:6px}
+  .chip{font-size:11.5px;padding:5px 4px}
+  .conn{height:18px}
+  .conn-tall{height:24px}
+  .conn .note{display:none}
+  .spec{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="lab-bar">
+  <a href="../index.html">← Design Lab</a>
+  <span class="lab-note">Design Lab 예시 · 실제 사이트 미반영</span>
+</div>
+
+<header class="wrap head">
+  <div class="logo">Nex <span>&amp;</span> Bridge</div>
+  <p class="eyebrow">Motion 02 · 스크롤 조립</p>
+  <h1>데이터 위에 지식을, 지식 위에 Agent를</h1>
+  <p class="lede">스크롤하면 아키텍처가 아래층부터 하나씩 쌓입니다. 각 층이 왜 그 위치에 있는지 단계별로 설명합니다.</p>
+</header>
+
+<section class="assembly" id="assembly" aria-labelledby="asm-title">
+  <div class="asm-inner">
+    <div class="text">
+      <h2 id="asm-title" class="en" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Enterprise Architecture</h2>
+      <div class="counter mono" aria-hidden="true"><b id="cur">01</b> / 05</div>
+      <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <ol class="steps" id="steps">
+        <li><span class="n mono">01</span><h3 class="en">AI-ready Data Model</h3><p>업무 객체의 식별자·관계·집계 단위·상태·이력을 실제 데이터에 연결합니다. 모든 층이 이 위에서 같은 데이터를 봅니다.</p></li>
+        <li><span class="n mono">02</span><h3 class="en">Shared Enterprise Knowledge Foundation</h3><p>용어·지표·규칙의 의미를 현업과 함께 정의하고, Ontology와 Knowledge Graph로 연결해 공통 기준으로 관리합니다.</p></li>
+        <li><span class="n mono">03</span><h3 class="en">Specialized Agents</h3><p>수익성 분석과 공급계획은 필요한 지식·계산·변경 권한이 다릅니다. 이 차이를 기준으로 Agent를 나눕니다.</p></li>
+        <li><span class="n mono">04</span><h3 class="en">Coordinator</h3><p>여러 업무가 연관된 요청은 Coordinator가 전문 Agent에 전달하고 결과를 통합합니다. 모든 Agent의 권한을 자동으로 갖지는 않습니다.</p></li>
+        <li><span class="n mono">05</span><h3 class="en">Agent-based Business Apps</h3><p>현업은 Application에서 분석하고, 대안을 비교하고, 정해진 검증·승인 절차에 따라 업무에 반영합니다.</p></li>
+      </ol>
+    </div>
+
+    <div class="diagram en" role="img" aria-label="아키텍처: 위에서부터 Agent-based Business Apps, Coordinator, 세 개의 전문 Agent, Shared Enterprise Knowledge Foundation, AI-ready Data Model">
+      <div class="slot"><div class="layer L-apps" id="Lapps"><div class="t">Agent-based Business Apps</div><div class="s">분석 · 대안 비교 · 업무 실행</div></div></div>
+      <div class="conn" id="c4"><i style="left:50%"></i></div>
+      <div class="slot"><div class="layer L-coord" id="Lcoord"><div class="t">Coordinator</div><div class="s">업무 목적 · 전문 Agent 연결 · 결과 통합</div></div></div>
+      <div class="conn" id="c3"><i style="left:16.66%"></i><i style="left:50%"></i><i style="left:83.33%"></i></div>
+      <div class="slot slot-agents"><div class="agents">
+        <div class="agent-slot"><div class="agent"><div class="t">Opportunity Agent</div><div class="s">고객 기회</div></div></div>
+        <div class="agent-slot"><div class="agent"><div class="t">Supply Planning Agent</div><div class="s">공급 대안</div></div></div>
+        <div class="agent-slot"><div class="agent"><div class="t">Profitability Agent</div><div class="s">수익성 분석</div></div></div>
+      </div></div>
+      <div class="conn conn-tall" id="c2"><i style="left:16.66%"></i><i style="left:50%"></i><i style="left:83.33%"></i><span class="note">업무와 권한에 맞는 지식 조회</span></div>
+      <div class="slot"><div class="layer L-found" id="Lfound">
+        <div class="t">Shared Enterprise Knowledge Foundation</div>
+        <div class="chips"><span class="chip">Ontology</span><span class="chip">Knowledge Graph</span><span class="chip">Semantic View</span><span class="chip">Policies</span><span class="chip">Metrics</span><span class="chip">Business Rules</span></div>
+      </div></div>
+      <div class="conn" id="c1"><i style="left:50%"></i></div>
+      <div class="slot"><div class="layer L-data" id="Ldata"><div class="t">AI-ready Data Model</div><div class="s">업무 객체 · 관계 · 상태 · 이력 · 원천 데이터</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap after">
+  <h2>정리</h2>
+  <p>각 Agent는 같은 지표와 규칙을 참조합니다. 공유는 모든 데이터에 대한 무제한 접근이나 단일 저장소를 뜻하지 않으며, 실제 권한은 데이터 서비스와 도구가 확인합니다.</p>
+  <div class="spec" aria-label="모션 스펙">
+    <div><b>고정·스크럽</b><span class="mono">pin · scrub 0.6 · 스크롤 3화면</span></div>
+    <div><b>층 등장</b><span class="mono">y 24→0 · power3.out</span><br>opacity 0→1</div>
+    <div><b>연결선</b><span class="mono">scaleY 0→1 · power2.out</span><br>아래에서 위로</div>
+    <div><b>설명 전환</b><span class="mono">opacity 220ms ease</span><br>모션 줄이기: 완성된 구조를 그대로 표시</div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  if(!window.gsap || !window.ScrollTrigger) return; // static stack stays visible
+  gsap.registerPlugin(ScrollTrigger);
+  const root = document.documentElement;
+  const steps = gsap.utils.toArray('#steps li');
+  const ticks = gsap.utils.toArray('.rail i');
+  const cur = document.getElementById('cur');
+  const mm = gsap.matchMedia();
+
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    root.classList.add('is-anim');
+    let active = -1;
+    function setStep(i){
+      if(i===active) return; active=i;
+      steps.forEach((li,k)=>li.classList.toggle('on',k===i));
+      ticks.forEach((t,k)=>t.classList.toggle('on',k<=i));
+      cur.textContent = String(i+1).padStart(2,'0');
+    }
+    setStep(0);
+
+    const enter = {y:24, autoAlpha:0};
+    const tl = gsap.timeline({defaults:{duration:1, ease:'power3.out'}});
+    const lineIn = (sel)=>tl.fromTo(sel+' i',{scaleY:0},{scaleY:1,duration:0.6,ease:'power2.out'},'-=0.25');
+
+    // 1 · Data model
+    tl.addLabel('s1',0).from('#Ldata',enter,'s1').addLabel('d1');
+    lineIn('#c1');
+    // 2 · Knowledge foundation, chips with shrinking gaps
+    tl.addLabel('s2','-=0.2')
+      .from('#Lfound',enter,'s2')
+      .from('#Lfound .chip',{y:10,autoAlpha:0,duration:0.6,ease:'power2.out',stagger:{amount:0.45,ease:'power2.out'}},'s2+=0.25')
+      .addLabel('d2');
+    lineIn('#c2');
+    tl.from('#c2 .note',{autoAlpha:0,duration:0.4,ease:'power1.out'},'<0.2');
+    // 3 · three specialised agents
+    tl.addLabel('s3','-=0.2')
+      .from('.agent',{...enter,stagger:{amount:0.3,ease:'power1.out'}},'s3')
+      .addLabel('d3');
+    lineIn('#c3');
+    // 4 · coordinator
+    tl.addLabel('s4','-=0.2').from('#Lcoord',enter,'s4').addLabel('d4');
+    lineIn('#c4');
+    // 5 · business apps
+    tl.addLabel('s5','-=0.2').from('#Lapps',enter,'s5').addLabel('d5');
+    tl.to({}, {duration:0.4}); // short hold on the finished stack before unpinning
+
+    // Active step text follows the playhead (not the raw scroll) so it stays in sync with scrub smoothing.
+    const starts = ['s1','s2','s3','s4','s5'].map(l=>tl.labels[l]);
+    tl.eventCallback('onUpdate', ()=>{
+      const t = tl.time(); let i=0;
+      starts.forEach((s,k)=>{ if(t>=s-0.05) i=k; });
+      setStep(i);
+    });
+
+    ScrollTrigger.create({
+      trigger:'#assembly', start:'top top', end:()=>'+=' + Math.round(window.innerHeight*3),
+      pin:true, scrub:0.6, animation:tl, invalidateOnRefresh:true
+    }); // no snap: scroll stays fully in the reader's hands
+
+    return ()=>{ root.classList.remove('is-anim'); steps.forEach(li=>li.classList.remove('on')); };
+  });
+})();
+</script>
+</body>
+</html>

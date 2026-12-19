@@ -1,0 +1,191 @@
+<!--
+  Design Lab · landing/sap-snowflake
+  Skill: Hallmark v2.0.0, dealt theme Almanac (draw ab855e: Conversational FAQ, Ledge hero, masthead, colophon), mapped to the Nex & Bridge brand.
+  Rules followed from the skill:
+  1. Material first: every fact comes from /ko/services/snowflake/sap-migration.html and /ko/contact.html; the hero mapping is a labelled example, no invented clients, durations or counts.
+  2. The anatomy of hire: a plain contact in the nav and once more at the close (email and address), no fake form.
+  3. Each question is a section with a different composition: rows, grid, table, ink band, sheet; never two neighbours with the same skeleton.
+  4. Almanac surfaces: two rule weights, square corners, figures and identifiers in mono, the one accent (brand navy) on the primary control and the pointed row only.
+  5. Floor: tokens only, overflow-x clip, focus-visible everywhere, nothing hidden at rest, no eyebrows or tracked caps.
+-->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAP 데이터를 의미까지 Snowflake로 | Nex &amp; Bridge</title>
+<meta name="description" content="SAP ECC·S/4HANA·BW의 구조, 이력, 계산 기준을 함께 Snowflake로 전환하는 SAP to Snowflake Migration 상담 랜딩 예시입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="./page.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<div class="lab"><div class="container"><span>Design Lab 예시 · 실제 사이트 미반영</span><a href="../../index.html">Design Lab 목록으로</a></div></div>
+
+<header class="mast">
+  <div class="container">
+    <p class="mast__left">SAP to Snowflake Migration</p>
+    <a class="wordmark" href="https://nexenbridge.com/ko/" aria-label="Nex &amp; Bridge 홈">Nex <span>&amp;</span> Bridge</a>
+    <p class="mast__right"><a href="mailto:contact@nexenbridge.com?subject=SAP%20to%20Snowflake%20%EC%A0%84%ED%99%98%20%EB%B2%94%EC%9C%84%20%EA%B2%80%ED%86%A0">contact@nexenbridge.com</a></p>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <figure class="sheet" style="margin:0" data-slot="hero" data-kind="product" data-alt="실제 Source-to-Target Mapping 문서 화면: SAP 판매오더 헤더의 필드별 Snowflake 대상과 변환 기준">
+      <div class="sheet__head"><h2>판매오더 헤더, VBAK</h2><p>Source-to-Target Mapping 예시</p></div>
+      <div class="wrap-x">
+      <table class="reg">
+        <thead><tr><th scope="col">SAP 필드</th><th scope="col">업무 의미</th><th scope="col">Snowflake 대상</th><th scope="col">변환 기준</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">VBAK.VBELN</td><td>판매오더 번호</td><td class="mono">SALES_ORDER.ORDER_ID</td><td>앞자리 0을 유지한 문자열</td></tr>
+          <tr><td class="mono">VBAK.AUART</td><td>오더 유형</td><td class="mono">SALES_ORDER.ORDER_TYPE</td><td>코드와 내역을 함께 적재</td></tr>
+          <tr class="pt"><td class="mono">VBAK.NETWR</td><td>순금액, 문서 통화</td><td class="mono">SALES_ORDER.NET_AMOUNT</td><td>통화 키 WAERK와 한 쌍으로 이관</td></tr>
+          <tr><td class="mono">VBAK.KUNNR</td><td>판매처</td><td class="mono">SALES_ORDER.SOLD_TO_ID</td><td>고객 마스터 KNA1 참조 유지</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <figcaption class="sheet__foot"><span>금액은 통화와 함께 옮겨야 같은 숫자로 읽힙니다.</span><span>예시 매핑, 실제 설계는 현황 분석 후 확정</span></figcaption>
+    </figure>
+
+    <div class="hero__base">
+      <h1 id="hero-title">SAP 데이터를 의미까지<br>Snowflake로</h1>
+      <div class="hero__side">
+        <p class="lead">ECC·S/4HANA·BW의 구조와 이력, 계산 기준을 함께 옮깁니다.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="https://nexenbridge.com/ko/contact.html">전환 범위 검토 상담</a>
+          <a class="btn" href="#phases">진행 단계 보기</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="q" aria-labelledby="q1">
+  <div class="container">
+    <div class="qhead">
+      <h2 id="q1">테이블만 복제하면 안 되나요?</h2>
+      <p class="lead">복제만으로는 기존 업무가 쓰던 의미와 계산 기준이 따라오지 않습니다.</p>
+    </div>
+    <ul class="rowsq">
+      <li><h3>데이터 구조</h3><p>SAP 모듈과 테이블의 관계, Key와 코드, 참조 구조를 분석합니다.</p></li>
+      <li><h3>업무 이력</h3><p>분석과 추적에 필요한 이력 범위와 시점 기준을 정합니다.</p></li>
+      <li><h3>계산 기준</h3><p>기존 리포트와 프로그램에 적용된 계산식과 집계 기준을 확인합니다.</p></li>
+      <li><h3>연계 현황</h3><p>인터페이스, 배치와 기존 DW·데이터마트의 사용 관계를 분석합니다.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="q q--s" aria-labelledby="q2">
+  <div class="container">
+    <div class="qhead">
+      <h2 id="q2">SAP 말고 무엇을 함께 봅니까?</h2>
+      <p class="lead">SAP 데이터를 쓰던 주변 환경까지 같이 검토합니다.</p>
+    </div>
+    <ul class="targets">
+      <li><h3>SAP ECC·S/4HANA</h3><p>업무 모듈별 마스터, 트랜잭션, 이력 데이터</p></li>
+      <li><h3>SAP BW</h3><p>InfoProvider와 Query, 기존 리포트의 사용 현황</p></li>
+      <li><h3>기존 DW·데이터마트</h3><p>SAP 데이터를 가공하던 모델, 계산식, 배치 작업</p></li>
+      <li><h3>인터페이스·후속 시스템</h3><p>SAP 데이터를 쓰는 업무 시스템과 분석 도구</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="q" id="phases" aria-labelledby="q3">
+  <div class="container">
+    <div class="qhead">
+      <h2 id="q3">어떤 순서로 진행하나요?</h2>
+      <p class="lead">추출 방식은 SAP 버전, 허용된 인터페이스, 원천 부하를 보고 정합니다.</p>
+    </div>
+    <div class="wrap-x">
+    <table class="phases">
+      <thead><tr><th scope="col">단계</th><th scope="col">이름</th><th scope="col">하는 일</th><th scope="col">정하는 것</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">01</td><td class="name">현황 분석</td><td>데이터 구조, 이력, 인터페이스, 배치와 활용 현황 분석</td><td>추출 방식</td></tr>
+        <tr><td class="mono">02</td><td class="name">전환 설계</td><td>Source-to-Target Mapping, 데이터 모델, 전환 순서 설계</td><td>대상과 이력 범위</td></tr>
+        <tr><td class="mono">03</td><td class="name">이관 및 검증</td><td>추출·변환·적재 파이프라인 구축, 원천과 정합성 검증</td><td>검증 기준</td></tr>
+        <tr><td class="mono">04</td><td class="name">Cut-over 및 안정화</td><td>업무 운영을 고려한 전환 실행, 이후 데이터와 파이프라인 점검</td><td>전환 시점</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="q4">
+  <div class="container">
+    <div class="qhead">
+      <h2 id="q4">전환한 뒤에는 무엇이 달라지나요?</h2>
+      <p class="lead">BI와 AI가 같은 업무 용어와 계산 기준을 씁니다.</p>
+    </div>
+    <ol class="flow">
+      <li><b>SAP 원천</b><span>운영 시스템과 BW</span></li>
+      <li><b>Snowflake 적재</b><span>검증된 파이프라인</span></li>
+      <li><b>Enterprise Data Model</b><span>코드, 관계, 이력</span></li>
+      <li><b>Semantic Layer</b><span>용어와 계산 기준</span></li>
+      <li><b>BI와 AI</b><span>같은 기준으로 분석</span></li>
+    </ol>
+    <p class="band__link"><a href="https://nexenbridge.com/ko/services/snowflake/data-foundation.html">AI-Ready Data Foundation 보기</a></p>
+  </div>
+</section>
+
+<section class="q" aria-labelledby="q5">
+  <div class="container recon">
+    <div>
+      <h2 id="q5">원천과 맞는지 어떻게 확인하나요?</h2>
+      <p class="lead">원천 시스템과 Snowflake를 같은 단위로 대조합니다.</p>
+    </div>
+    <figure class="sheet" style="margin:0" data-slot="recon" data-kind="product" data-alt="실제 정합성 검증 결과 화면: 테이블·기간별 대조 항목과 결과">
+      <div class="sheet__head"><h3>정합성 검증 항목</h3><p>검증 계획 예시</p></div>
+      <table class="reg">
+        <thead><tr><th scope="col">항목</th><th scope="col">비교 단위</th><th scope="col">기준</th></tr></thead>
+        <tbody>
+          <tr><td>건수</td><td>테이블, 기간</td><td>원천과 동일</td></tr>
+          <tr class="pt"><td>금액 합계</td><td>회사코드, 통화</td><td>통화 키별 합계 일치</td></tr>
+          <tr><td>Key 중복</td><td>업무 Key</td><td>중복 없음</td></tr>
+          <tr><td>참조 관계</td><td>마스터와 트랜잭션</td><td>누락 참조 없음</td></tr>
+          <tr><td>리포트 결과</td><td>기존 BW·DW 리포트</td><td>같은 조건에서 같은 값</td></tr>
+        </tbody>
+      </table>
+    </figure>
+  </div>
+</section>
+
+<section class="close" id="contact" aria-labelledby="q6">
+  <div class="container close__grid">
+    <div>
+      <h2 id="q6">무엇을 알려 주면 되나요?</h2>
+      <p class="lead">아래 세 가지를 보내 주시면 우선 검토할 범위를 제안합니다.</p>
+      <div class="contact">
+        <a class="contact__mail" href="mailto:contact@nexenbridge.com?subject=SAP%20to%20Snowflake%20%EC%A0%84%ED%99%98%20%EB%B2%94%EC%9C%84%20%EA%B2%80%ED%86%A0">contact@nexenbridge.com</a>
+        <div class="actions"><a class="btn btn--primary" href="https://nexenbridge.com/ko/contact.html">전환 범위 검토 상담</a></div>
+        <p>기간과 비용은 업무 범위와 데이터 상태를 확인한 뒤 안내합니다.</p>
+      </div>
+    </div>
+    <ol class="send">
+      <li>SAP 버전과 사용 모듈</li>
+      <li>BW·DW 운영 현황</li>
+      <li>전환 대상과 활용 목적</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="container foot__grid">
+    <a class="wordmark" href="https://nexenbridge.com/ko/" aria-label="Nex &amp; Bridge 홈">Nex <span>&amp;</span> Bridge</a>
+    <div>
+      <p>넥스엔브릿지 주식회사. 서울 강남구 강남대로 310 유니온센터 1025호 (06253). 문의 contact@nexenbridge.com. 현업과 컨설팅 경험을 바탕으로 기업의 지식·데이터와 AI Application을 설계하고 구현합니다. © 2026 Nex &amp; Bridge Co., Ltd.</p>
+      <ul class="foot__links">
+        <li><a href="https://nexenbridge.com/ko/services/snowflake/">Snowflake Services</a></li>
+        <li><a href="https://nexenbridge.com/ko/services/snowflake/data-foundation.html">AI-Ready Data Foundation</a></li>
+        <li><a href="https://nexenbridge.com/ko/services/snowflake/data-engineering.html">Data Engineering &amp; Integration</a></li>
+        <li><a href="https://nexenbridge.com/ko/privacy.html">개인정보처리방침</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

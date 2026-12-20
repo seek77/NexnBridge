@@ -3,7 +3,7 @@
 # Usage: bash _design-lab/install-skills.sh   (needs git; Node 22+ and Python 3 for the skills' scripts)
 # Skipped on purpose: anthropics/skills (frontend-design etc. already ship with Claude Code / Claude.ai),
 # VoltAgent/awesome-design-md (reference docs, not a skill; several files carry the getdesign.md licence),
-# enesozturk/dimensional-drawing (niche; install only if we need component spec sheets).
+# kaankiziltug/logo-design-skill (logo work dropped), enesozturk/dimensional-drawing (niche; install only if we need component spec sheets).
 set -euo pipefail
 DEST="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
@@ -28,8 +28,6 @@ for s in animate review-animations find-animation-opportunities choreograph anim
   cp -r "$TMP/emil/skills/$s" "$DEST/emil-$s"
 done
 
-clone kaankiziltug/logo-design-skill logo                 # logo process + SVG test scripts (MIT)
-cp -r "$TMP/logo/skills/logo-design" "$DEST/"
 
 clone greensock/gsap-skills gsap                          # official GSAP (MIT)
 cp -r "$TMP/gsap/skills/"* "$DEST/"

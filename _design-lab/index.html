@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nex &amp; Bridge Design Lab</title>
-<meta name="claude:search" content="디자인 스킬 10종 평가표와, 그 스킬로 넥스엔브릿지 웹사이트에 적용해 본 예시 15개(모션, 로고, UX, 미감, 랜딩페이지)의 목록 페이지입니다. 네이비 브랜드 색의 깔끔한 인덱스 형태로, 각 예시로 바로 이동합니다.">
+<meta name="claude:search" content="디자인 스킬 10종 평가표와, 그 스킬로 넥스엔브릿지 웹사이트에 적용해 본 예시 12개(모션, UX, 미감, 랜딩페이지)의 목록 페이지입니다. 네이비 브랜드 색의 깔끔한 인덱스 형태로, 각 예시로 바로 이동합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -43,8 +43,8 @@ footer{margin:64px 0 40px;font-size:14px;color:var(--ink2)}
 <body>
 <header><div class="wrap">
   <div class="mark">Nex <span>&amp;</span> Bridge</div>
-  <h1>디자인 스킬 10종 평가와 적용 예시 15개</h1>
-  <p>추천받은 Claude 디자인 스킬을 모두 받아 읽고 직접 돌려봤습니다. 쓸 만한 스킬을 설치해 우리 사이트의 실제 내용으로 모션·로고·UX·미감·랜딩페이지 예시를 3개씩 만들었습니다. 모두 실제 사이트에는 반영하지 않은 시안입니다.</p>
+  <h1>디자인 스킬 10종 평가와 적용 예시 12개</h1>
+  <p>추천받은 Claude 디자인 스킬을 모두 받아 읽고 직접 돌려봤습니다. 쓸 만한 스킬을 설치해 우리 사이트의 실제 내용으로 모션·UX·미감·랜딩페이지 예시를 3개씩 만들었습니다. 모두 실제 사이트에는 반영하지 않은 시안입니다.</p>
 </div></header>
 
 <main class="wrap">
@@ -55,11 +55,6 @@ footer{margin:64px 0 40px;font-size:14px;color:var(--ink2)}
     <li><a href="motion/m1-line-allocation.html">생산라인 2시간 이동</a><p>블록이 옮겨가고 출하·이익 숫자가 함께 바뀝니다. 도중에 되돌려도 자연스럽습니다.</p></li>
     <li><a href="motion/m2-architecture-assembly.html">아키텍처 스크롤 조립</a><p>데이터 모델부터 업무 앱까지 스크롤에 맞춰 아래에서 위로 쌓입니다.</p></li>
     <li><a href="motion/m3-decision-loop.html">의사결정 루프 + 마이크로인터랙션</a><p>관찰→판단→실행→검증→지식 개선 고리, 버튼·카드·링크·메뉴 동작과 시간 값.</p></li>
-  </ul></section>
-  <section class="cat"><h3>로고</h3><p class="by">logo-design skill · 시안 단계</p><ul>
-    <li><a href="logo/index.html">로고 콘셉트 3안</a><p>A 노드 앰퍼샌드 · B NB 모노그램 · C 의미와 데이터의 연결(추천).</p></li>
-    <li><a href="logo/preview.html">크기·배경 테스트 시트</a><p>16/32px, 단색, 반전, 회전, 다른 데이터 로고들과 나란히 비교.</p></li>
-    <li><a href="logo/concepts.png">콘셉트 시트 이미지</a><p>스킬 스크립트로 만든 흑백 한 장 요약.</p></li>
   </ul></section>
   <section class="cat"><h3>UX</h3><p class="by">ui-ux-pro-max + impeccable(clarify, critique)</p><ul>
     <li><a href="ux/u1-problem-router.html">과제별 서비스 안내</a><p>고객의 상황을 고르면 맞는 실제 서비스와 처음 확인할 내용이 나옵니다.</p></li>
@@ -86,7 +81,7 @@ footer{margin:64px 0 40px;font-size:14px;color:var(--ink2)}
 <tr><td>Nutlope/hallmark</td><td>랜딩페이지</td><td class="v ok">설치 · 1순위</td><td>sloplint 검사기가 현재 홈에서 실제 문제를 찾음(버튼·카드 포커스 표시 없음, 제목 단계 건너뜀). 테마 추첨으로 매번 다른 구성.</td></tr>
 <tr><td>greensock/gsap-skills</td><td>모션</td><td class="v ok">설치</td><td>GreenSock 공식. 스크롤 연동과 타임라인이 우리 다이어그램·시뮬레이터에 바로 맞음.</td></tr>
 <tr><td>emilkowalski/skills</td><td>마감 다듬기</td><td class="v ok">일부 설치</td><td>23개 중 웹 모션 6개만. "애니메이션을 할지 말지"부터 묻는 기준이 좋음. Swift·Expo는 무관.</td></tr>
-<tr><td>kaankiziltug/logo-design-skill</td><td>로고</td><td class="v ok">설치</td><td>로고 1,400개 라이브러리와 16px·단색 테스트 스크립트가 탄탄함. 시안 단계에서 멈추는 진행 방식.</td></tr>
+<tr><td>kaankiziltug/logo-design-skill</td><td>로고</td><td class="v no">보류</td><td>시안 3안까지 만들어 봤으나 로고 작업은 진행하지 않기로 함. 필요해지면 다시 설치.</td></tr>
 <tr><td>Leonxlnx/taste-skill</td><td>미감</td><td class="v ok">설치</td><td>원칙이 선명함. 용량 약 120MB, 사용 시 종료 hook으로 node 검사가 돌고 저장소에 작업 폴더를 만드는 점은 주의.</td></tr>
 <tr><td>nextlevelbuilder/ui-ux-pro-max</td><td>UX</td><td class="v ok">설치</td><td>폼·접근성·탐색 규칙 검색이 유용. 디자인 시스템 추천(Roboto 등)은 너무 일반적이라 사용 안 함.</td></tr>
 <tr><td>pbakaus/impeccable</td><td>셀프 리뷰</td><td class="v ok">설치</td><td>critique·audit·polish 문서가 좋음. 보조 실행 파일을 impeccable.style에서 받는데 이 환경에서는 막혀 문서만 활용.</td></tr>
